@@ -1498,6 +1498,8 @@
         tapSpotMode: false,
         userPos: null, // { lat, lng, accuracy, source: 'gps'|'sim'|'tap', label, onProperty }
         watchId: null,
+        gpsBannerDismissed: false,
+        hasAutoCenteredGps: false,
         transforms: {
           main: { scale: 1, tx: 0, ty: 0 },
           overview: { scale: 1, tx: 0, ty: 0 }
@@ -1992,7 +1994,9 @@
         const onProperty = distFromResort <= 1500;
         state.userPos = { lat, lng, accuracy, source, label, onProperty };
 
-        els.gpsBanner.hidden = false;
+        if (!state.gpsBannerDismissed) {
+          els.gpsBanner.hidden = false;
+        }
         els.btnLocate.setAttribute('aria-pressed', 'true');
 
         if (source === 'gps') {
@@ -2017,15 +2021,18 @@
           renderDetailCard(ALL_ITEMS.find((i) => i.id === state.selectedId));
         }
 
-        if (onProperty) {
+        if (onProperty && (source !== 'gps' || !state.hasAutoCenteredGps)) {
           const pt = latLngToMapCoords(lat, lng, state.mapView);
           if (pt.x >= 0 && pt.x <= 1000 && pt.y >= 0 && pt.y <= 680) {
             centerOnPoint(pt.x, pt.y, 1.3);
+            if (source === 'gps') state.hasAutoCenteredGps = true;
           }
         }
       }
 
       function requestLiveGps() {
+        state.gpsBannerDismissed = false;
+        state.hasAutoCenteredGps = false;
         els.gpsBanner.hidden = false;
         if (!('geolocation' in navigator)) {
           els.gpsStatusText.textContent = 'Geolocation not supported in this browser';
@@ -2177,6 +2184,7 @@
       els.btnLocate.addEventListener('click', requestLiveGps);
       els.btnTapSpot.addEventListener('click', () => toggleTapSpotMode());
       els.btnGpsDismiss.addEventListener('click', () => {
+        state.gpsBannerDismissed = true;
         els.gpsBanner.hidden = true;
       });
 
@@ -2196,6 +2204,8 @@
         }
         state.userPos = null;
         state.sortByNearest = false;
+        state.gpsBannerDismissed = false;
+        state.hasAutoCenteredGps = false;
         els.simPreset.value = '';
         els.btnSortNearest.setAttribute('aria-pressed', 'false');
         els.btnLocate.setAttribute('aria-pressed', 'false');

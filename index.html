@@ -1019,6 +1019,172 @@
       }
     }
 
+    .swatch-activity { background: #1793b2; }
+
+    .day-tabs {
+      display: flex;
+      align-items: center;
+      gap: 0.35rem;
+      overflow-x: auto;
+      padding-block: 0.15rem;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .day-tabs[hidden] {
+      display: none;
+    }
+
+    .day-pill {
+      flex-shrink: 0;
+      min-block-size: 28px;
+      padding: 0.22rem 0.65rem;
+      border: 1px solid #c6dfe7;
+      border-radius: var(--radius-pill);
+      background: #f2f9fb;
+      color: #164e63;
+      font-size: 0.74rem;
+      font-weight: 650;
+      cursor: pointer;
+    }
+
+    .day-pill[aria-pressed="true"] {
+      background: #147a96;
+      border-color: #147a96;
+      color: #ffffff;
+    }
+
+    .activity-highlights {
+      margin-block-end: 0.75rem;
+      padding: 0.72rem 0.8rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #0f5f7a 0%, #1b86a8 100%);
+      color: #ffffff;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .activity-highlights-title {
+      margin: 0 0 0.45rem;
+      font-size: 0.72rem;
+      font-weight: 750;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #c8f0fa;
+    }
+
+    .activity-featured-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+    }
+
+    .activity-featured-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      inline-size: 100%;
+      padding: 0.42rem 0.6rem;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.14);
+      color: #ffffff;
+      font-size: 0.78rem;
+      text-align: start;
+      cursor: pointer;
+    }
+
+    .activity-featured-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .activity-weather-note {
+      margin: 0.5rem 0 0;
+      font-size: 0.71rem;
+      color: #d7f2fa;
+    }
+
+    .activity-day-group {
+      margin-block-end: 0.85rem;
+    }
+
+    .activity-day-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: 0 0 0.42rem;
+      padding: 0.32rem 0.65rem;
+      border-radius: 8px;
+      background: var(--pine-800);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    .today-badge {
+      padding: 0.08rem 0.45rem;
+      border-radius: var(--radius-pill);
+      background: #f0ca59;
+      color: var(--pine-900);
+      font-size: 0.68rem;
+      font-weight: 800;
+      text-transform: uppercase;
+    }
+
+    .activity-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.34rem;
+    }
+
+    .activity-btn {
+      display: grid;
+      grid-template-columns: 62px 1fr auto;
+      align-items: center;
+      gap: 0.55rem;
+      inline-size: 100%;
+      padding: 0.52rem 0.65rem;
+      border: 1px solid var(--sand-200);
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: var(--ink-900);
+      text-align: start;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .activity-btn:hover {
+      border-color: #1793b2;
+      background: #f7fcfd;
+    }
+
+    .activity-time {
+      font-size: 0.74rem;
+      font-weight: 750;
+      color: #147a96;
+      white-space: nowrap;
+    }
+
+    .zone-pill {
+      display: inline-block;
+      padding: 0.08rem 0.42rem;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 700;
+    }
+
+    .zone-pill.zone-tc {
+      background: #e1f4f8;
+      color: #0e5a6d;
+    }
+
+    .zone-pill.zone-mv {
+      background: #e9f5dd;
+      color: #2c5e1a;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       .pin-pulse, .gps-halo, .route-line {
         animation: none;
@@ -1070,7 +1236,7 @@
               type="search"
               id="search-input"
               class="search-input"
-              placeholder="Search pool, bar, spa, or room # (e.g. 4025)..."
+              placeholder="Search pool, bar, activity, or room # (e.g. 4025)..."
               autocomplete="off"
             >
             <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>
@@ -1081,6 +1247,9 @@
 
         <div class="filter-chips" role="group" aria-label="Filter by category">
           <button type="button" class="chip" data-cat="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-cat="activities" aria-pressed="false">
+            <span class="chip-swatch swatch-activity" aria-hidden="true"></span>Activities
+          </button>
           <button type="button" class="chip" data-cat="area" aria-pressed="false">
             <span class="chip-swatch swatch-area" aria-hidden="true"></span>Areas
           </button>
@@ -1094,6 +1263,8 @@
             <span class="chip-swatch swatch-room" aria-hidden="true"></span>Guestrooms
           </button>
         </div>
+
+        <div id="activities-day-bar" class="day-tabs" role="group" aria-label="Filter activities by day" hidden></div>
       </div>
 
       <div id="gps-banner" class="gps-banner" role="status" aria-live="polite" hidden>
@@ -1126,6 +1297,7 @@
 
       <div class="directory-scroll">
         <div id="room-finder-slot"></div>
+        <div id="activities-slot"></div>
         <ul id="directory-list" class="directory-list" role="list"></ul>
       </div>
     </aside>
@@ -1548,6 +1720,138 @@
         item.lng = coords.lng;
       });
 
+      const DAILY_FEATURED_ACTIVITIES = [
+        { title: 'Island Braiding', time: '9:30am–10:20am', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+        { title: 'Iguana & Turtle Feeding', time: '11:00am–11:30am', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' }
+      ];
+
+      const WEEKLY_ACTIVITIES = [
+        {
+          month: 1, day: 1, label: 'Fri, Jan. 01', shortLabel: 'Fri 1',
+          items: [
+            { time: '8:45am', title: 'Beach Walk', venue: 'Margaritaville Towel Stand', zone: 'mv', featureId: 'rec-9' },
+            { time: '12:30pm', title: 'Dice Challenge', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '1:00pm', title: 'Color Match', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '1:30pm', title: 'Dice Challenge', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '2:00pm', title: 'Rainbow Ball Hunt', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '2:30pm', title: 'Jenga', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '3:00pm', title: 'Duck Hunt', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '3:00pm', title: 'Pool Domino', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '4:00pm', title: 'Connect 4', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '4:30pm', title: 'Yahtzee Triple Three', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '5:00pm', title: 'Nature Beach Art', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '6:00pm', title: "S'mores", venue: 'Tiki Fire Pit', zone: 'tc', featureId: 'dining-9' }
+          ]
+        },
+        {
+          month: 1, day: 2, label: 'Sat, Jan. 02', shortLabel: 'Sat 2',
+          items: [
+            { time: '8:45am', title: 'Song Exchange', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '12:30pm', title: 'Book Game', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '1:00pm', title: 'Boogie Board Race', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '1:30pm', title: 'Bocce', venue: 'Margaritaville Grass Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '2:00pm', title: 'Water Tug Of War', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '2:30pm', title: 'Tic Tac Toe', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '3:00pm', title: 'Slides Race', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '3:00pm', title: 'Add To The Puzzle', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '4:00pm', title: 'Tetris', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '4:30pm', title: 'Corn Hole', venue: 'Margaritaville Grass Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '5:00pm', title: 'Beach Treasures Match', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '6:00pm', title: "S'mores", venue: 'Tiki Fire Pit', zone: 'tc', featureId: 'dining-9' }
+          ]
+        },
+        {
+          month: 1, day: 3, label: 'Sun, Jan. 03', shortLabel: 'Sun 3',
+          items: [
+            { time: '8:45am', title: 'Sunrise Towel Workout', venue: 'Margaritaville Towel Stand', zone: 'mv', featureId: 'rec-9' },
+            { time: '12:30pm', title: 'How Much Does It Weight?', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '1:00pm', title: 'Inflatable Race', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '1:30pm', title: 'Floating Domino', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '2:00pm', title: 'Pivoter Challenge', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '2:30pm', title: 'Jenga', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '3:00pm', title: "Don't Let It Fall", venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '3:00pm', title: 'Bocce', venue: 'Margaritaville Grass Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '4:00pm', title: 'Uno Flip', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' }
+          ]
+        },
+        {
+          month: 1, day: 4, label: 'Mon, Jan. 04', shortLabel: 'Mon 4',
+          items: [
+            { time: '12:30pm', title: 'How Much Money?', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '1:00pm', title: 'Underwater Find', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '1:30pm', title: 'Dart Challenge', venue: 'Margaritaville Grass Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '2:00pm', title: 'Duck Challenge', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '2:30pm', title: 'Jenga', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '3:00pm', title: 'Let Fly Your Imagination', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '3:00pm', title: 'Latin Dance', venue: 'Margaritaville Stage Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '4:00pm', title: 'Connect 4', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '4:00pm', title: 'Dice Challenge', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' }
+          ]
+        },
+        {
+          month: 1, day: 5, label: 'Tue, Jan. 05', shortLabel: 'Tue 5',
+          items: [
+            { time: '8:45am', title: 'Beach Walk', venue: 'Margaritaville Towel Stand', zone: 'mv', featureId: 'rec-9' },
+            { time: '12:30pm', title: 'True Or False', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '1:00pm', title: 'Octopus Challenge', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '1:30pm', title: 'Two Truths One Lie', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '2:00pm', title: 'Squeeze The Sponge', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '2:30pm', title: '90 Trivia', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '3:00pm', title: 'Plunger Race', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '3:00pm', title: 'Lip Sync Battle', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '4:00pm', title: 'Capture The Hula', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '4:30pm', title: 'Jenga', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' }
+          ]
+        },
+        {
+          month: 1, day: 6, label: 'Wed, Jan. 06', shortLabel: 'Wed 6',
+          items: [
+            { time: '8:00am', title: 'Early Kid Games', venue: 'Margaritaville Towel Stand', zone: 'mv', featureId: 'rec-9' },
+            { time: '8:45am', title: 'Guided Meditation', venue: 'Margaritaville Stage Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '12:30pm', title: 'How Much Does It Weight?', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '1:00pm', title: 'Bucket Ball', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '1:30pm', title: 'Pool Kam Jam', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '2:00pm', title: 'Noodle Race', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '2:30pm', title: 'Tic Tac Toe', venue: 'Margaritaville', zone: 'mv', featureId: 'rec-9' },
+            { time: '3:00pm', title: 'Ultimate Frisbee', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '3:00pm', title: 'Trivia', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '4:00pm', title: 'Collect The Hula', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '4:30pm', title: 'Bocce', venue: 'Margaritaville Grass Area', zone: 'mv', featureId: 'rec-9' }
+          ]
+        },
+        {
+          month: 1, day: 7, label: 'Thu, Jan. 07', shortLabel: 'Thu 7',
+          items: [
+            { time: '8:45am', title: 'Power Walk', venue: 'Margaritaville Towel Stand', zone: 'mv', featureId: 'rec-9' },
+            { time: '12:30pm', title: 'Boy Guess', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '1:00pm', title: 'Bucket Ball Challenge', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '1:30pm', title: 'Dart Challenge', venue: 'Margaritaville Grass Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '2:00pm', title: 'Scavenger Hunt', venue: 'Turtle Cove Pool Area', zone: 'tc', featureId: 'rec-5' },
+            { time: '2:30pm', title: 'Bocce', venue: 'Margaritaville Grass Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '3:00pm', title: 'Table Games', venue: 'Seabreeze', zone: 'tc', featureId: 'dining-8' },
+            { time: '3:00pm', title: 'Trivia', venue: 'Margaritaville Pool Area', zone: 'mv', featureId: 'rec-9' },
+            { time: '4:00pm', title: 'Around The World Basketball', venue: 'Basketball Court', zone: 'tc', featureId: 'rec-10' }
+          ]
+        }
+      ];
+
+      // Filter out past days based on the user's current local date
+      function getUpcomingActivityDays() {
+        const now = new Date();
+        const curMonth = now.getMonth() + 1; // 1-12
+        const curDay = now.getDate();
+        return WEEKLY_ACTIVITIES
+          .filter((d) => {
+            if (curMonth === 12) return true; // Late Dec: all Jan 1-7 are upcoming
+            if (curMonth === d.month) return d.day >= curDay;
+            return false; // After Jan 7: all Jan 1-7 days are in the past
+          })
+          .map((d) => ({
+            ...d,
+            isToday: curMonth === d.month && curDay === d.day
+          }));
+      }
+
       const SIM_PRESETS = {
         entrance: { label: 'Resort Main Entrance (Simulated)', ...mapCoordsToLatLng('main', 576, 374) },
         margaritaville: { label: 'Margaritaville Front Desk (Simulated)', ...mapCoordsToLatLng('main', 538, 372) },
@@ -1561,6 +1865,8 @@
       const state = {
         query: '',
         category: 'all',
+        activityDay: 'all', // 'all' or numeric day (1..7)
+        selectedActivity: null, // { title, time, venue, dayLabel }
         mapView: 'main', // 'main' | 'overview'
         selectedId: null,
         sortByNearest: false,
@@ -1580,6 +1886,8 @@
         searchInput: document.getElementById('search-input'),
         searchClear: document.getElementById('search-clear'),
         filterChips: Array.from(document.querySelectorAll('.chip[data-cat]')),
+        activitiesDayBar: document.getElementById('activities-day-bar'),
+        activitiesSlot: document.getElementById('activities-slot'),
         resultsCount: document.getElementById('results-count'),
         btnSortNearest: document.getElementById('btn-sort-nearest'),
         roomFinderSlot: document.getElementById('room-finder-slot'),
@@ -1648,7 +1956,33 @@
         return { roomNum, notFound: true };
       }
 
+      function getFilteredActivityDays() {
+        const q = state.query.trim().toLowerCase();
+        const days = getUpcomingActivityDays();
+        return days
+          .filter((d) => state.category !== 'activities' || state.activityDay === 'all' || state.activityDay === d.day)
+          .map((d) => {
+            const matched = d.items.filter((act) => {
+              if (!q) return true;
+              const hay = `${act.title} ${act.time} ${act.venue} ${d.label} ${act.zone === 'mv' ? 'margaritaville' : 'turtle cove'}`.toLowerCase();
+              return q.split(/\s+/).every((t) => hay.includes(t));
+            });
+            return { ...d, items: matched };
+          })
+          .filter((d) => d.items.length > 0);
+      }
+
+      function getFilteredFeaturedActivities() {
+        const q = state.query.trim().toLowerCase();
+        return DAILY_FEATURED_ACTIVITIES.filter((act) => {
+          if (!q) return true;
+          const hay = `${act.title} ${act.time} ${act.venue} daily featured`.toLowerCase();
+          return q.split(/\s+/).every((t) => hay.includes(t));
+        });
+      }
+
       function getFilteredItems() {
+        if (state.category === 'activities') return [];
         const q = state.query.trim().toLowerCase();
         const roomMatch = lookupGuestroom(q);
 
@@ -1670,7 +2004,156 @@
         return items;
       }
 
+      function renderActivityDayBar() {
+        const isActTab = state.category === 'activities';
+        els.activitiesDayBar.hidden = !isActTab;
+        if (!isActTab) return;
+
+        const upcoming = getUpcomingActivityDays();
+        if (state.activityDay !== 'all' && !upcoming.some((d) => d.day === state.activityDay)) {
+          state.activityDay = 'all';
+        }
+
+        els.activitiesDayBar.innerHTML = '';
+        if (upcoming.length === 0) return;
+
+        const makePill = (label, value) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'day-pill';
+          btn.textContent = label;
+          btn.setAttribute('aria-pressed', String(state.activityDay === value));
+          btn.addEventListener('click', () => {
+            state.activityDay = value;
+            renderDirectory();
+            renderMapPins();
+          });
+          return btn;
+        };
+
+        els.activitiesDayBar.appendChild(makePill('All Days', 'all'));
+        upcoming.forEach((d) => {
+          els.activitiesDayBar.appendChild(makePill(d.isToday ? `${d.shortLabel} (Today)` : d.shortLabel, d.day));
+        });
+      }
+
+      function renderActivitiesSection() {
+        els.activitiesSlot.innerHTML = '';
+        const isActTab = state.category === 'activities';
+        const hasQuery = state.query.trim().length > 0;
+        if (!isActTab && !(state.category === 'all' && hasQuery)) return 0;
+
+        const upcomingAll = getUpcomingActivityDays();
+        const filteredDays = getFilteredActivityDays();
+        const featured = getFilteredFeaturedActivities();
+        const totalActivities = filteredDays.reduce((sum, d) => sum + d.items.length, 0) + (isActTab ? featured.length : featured.length);
+
+        if (!isActTab && filteredDays.length === 0 && featured.length === 0) return 0;
+
+        // Daily Highlights Banner (shown in Activities tab, or when search matches featured items)
+        if ((isActTab && upcomingAll.length > 0 && featured.length > 0) || (!isActTab && featured.length > 0)) {
+          const hl = document.createElement('section');
+          hl.className = 'activity-highlights';
+          hl.setAttribute('aria-label', 'Daily Featured Resort Activities');
+          const hTitle = document.createElement('h2');
+          hTitle.className = 'activity-highlights-title';
+          hTitle.textContent = 'Daily Complimentary Highlights';
+          hl.appendChild(hTitle);
+
+          const fList = document.createElement('div');
+          fList.className = 'activity-featured-list';
+          featured.forEach((act) => {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'activity-featured-btn';
+            b.innerHTML = `<span><strong>${act.title}</strong> · ${act.venue}</span><span>${act.time}</span>`;
+            b.addEventListener('click', () => selectActivity(act, 'Daily Featured'));
+            fList.appendChild(b);
+          });
+          hl.appendChild(fList);
+
+          const note = document.createElement('p');
+          note.className = 'activity-weather-note';
+          note.textContent = 'Weather Backup Location: Pool Lobby';
+          hl.appendChild(note);
+          els.activitiesSlot.appendChild(hl);
+        }
+
+        if (isActTab && upcomingAll.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'All scheduled dates (Jan. 01 – Jan. 07) are in the past and have been hidden.';
+          els.activitiesSlot.appendChild(empty);
+          return 0;
+        }
+
+        if (isActTab && filteredDays.length === 0 && featured.length === 0) {
+          const empty = document.createElement('div');
+          empty.className = 'empty-state';
+          empty.textContent = 'No upcoming activities match your search. Try "S\'mores", "Jenga", "Trivia", "Bocce", or "Beach Walk".';
+          els.activitiesSlot.appendChild(empty);
+          return 0;
+        }
+
+        filteredDays.forEach((dayObj) => {
+          const group = document.createElement('section');
+          group.className = 'activity-day-group';
+
+          const heading = document.createElement('h2');
+          heading.className = 'activity-day-heading';
+          heading.innerHTML = `<span>${dayObj.label}</span>${dayObj.isToday ? '<span class="today-badge">Today</span>' : ''}`;
+          group.appendChild(heading);
+
+          const ul = document.createElement('ul');
+          ul.className = 'activity-list';
+          ul.setAttribute('role', 'list');
+
+          dayObj.items.forEach((act) => {
+            const li = document.createElement('li');
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'activity-btn';
+
+            const timeEl = document.createElement('span');
+            timeEl.className = 'activity-time';
+            timeEl.textContent = act.time;
+
+            const body = document.createElement('span');
+            body.className = 'dir-item-body';
+            const titleEl = document.createElement('span');
+            titleEl.className = 'dir-item-name';
+            titleEl.textContent = act.title;
+
+            const sub = document.createElement('span');
+            sub.className = 'dir-item-sub';
+            const zonePill = document.createElement('span');
+            zonePill.className = `zone-pill zone-${act.zone}`;
+            zonePill.textContent = act.venue;
+            sub.appendChild(zonePill);
+            body.append(titleEl, sub);
+
+            const distEl = document.createElement('span');
+            distEl.className = 'dir-item-dist';
+            const linked = ALL_ITEMS.find((i) => i.id === act.featureId);
+            if (state.userPos && linked) {
+              distEl.textContent = formatDistance(haversineMeters(state.userPos.lat, state.userPos.lng, linked.lat, linked.lng));
+            }
+
+            btn.append(timeEl, body, distEl);
+            btn.addEventListener('click', () => selectActivity(act, dayObj.isToday ? `${dayObj.label} (Today)` : dayObj.label));
+            li.appendChild(btn);
+            ul.appendChild(li);
+          });
+
+          group.appendChild(ul);
+          els.activitiesSlot.appendChild(group);
+        });
+
+        return totalActivities;
+      }
+
       function renderDirectory() {
+        renderActivityDayBar();
         const filtered = getFilteredItems();
         const roomMatch = lookupGuestroom(state.query);
 
@@ -1699,16 +2182,26 @@
           els.roomFinderSlot.appendChild(card);
         }
 
+        const actCount = renderActivitiesSection();
+
         // Update count text
-        const label = filtered.length === 1 ? '1 resort feature' : `${filtered.length} resort features`;
-        els.resultsCount.textContent = state.sortByNearest && state.userPos ? `${label} · nearest first` : label;
+        if (state.category === 'activities') {
+          els.resultsCount.textContent = actCount === 1 ? '1 upcoming activity' : `${actCount} upcoming activities`;
+          els.directoryList.innerHTML = '';
+          return;
+        }
+
+        const locLabel = filtered.length === 1 ? '1 resort feature' : `${filtered.length} resort features`;
+        const actSuffix = actCount > 0 ? ` · ${actCount} activities` : '';
+        els.resultsCount.textContent =
+          (state.sortByNearest && state.userPos ? `${locLabel} · nearest first` : locLabel) + actSuffix;
 
         // Render list
         els.directoryList.innerHTML = '';
-        if (filtered.length === 0) {
+        if (filtered.length === 0 && actCount === 0) {
           const empty = document.createElement('li');
           empty.className = 'empty-state';
-          empty.textContent = 'No matching resort locations found. Try searching "pool", "bar", "spa", "golf", or a 4-digit room number.';
+          empty.textContent = 'No matching resort locations or activities found. Try "pool", "bar", "S\'mores", "Trivia", or a 4-digit room number.';
           els.directoryList.appendChild(empty);
           return;
         }
@@ -1764,6 +2257,10 @@
 
       function renderMapPins() {
         const filteredIds = new Set(getFilteredItems().map((i) => i.id));
+        if (state.category === 'activities' || (state.category === 'all' && state.query.trim() !== '')) {
+          getFilteredActivityDays().forEach((d) => d.items.forEach((a) => filteredIds.add(a.featureId)));
+          getFilteredFeaturedActivities().forEach((a) => filteredIds.add(a.featureId));
+        }
         const hasFilter = state.query.trim() !== '' || state.category !== 'all';
 
         els.mainPinsLayer.innerHTML = '';
@@ -1958,10 +2455,11 @@
         });
       }
 
-      function selectItem(id, autoCenter) {
+      function selectItem(id, autoCenter, activityContext = null) {
         const item = ALL_ITEMS.find((i) => i.id === id);
         if (!item) return;
         state.selectedId = id;
+        state.selectedActivity = activityContext;
 
         // Auto-switch map view if the item is exclusively on the other view
         if (item.map === 'overview' && state.mapView !== 'overview') {
@@ -1983,6 +2481,15 @@
         }
       }
 
+      function selectActivity(act, dayLabel) {
+        selectItem(act.featureId, true, {
+          title: act.title,
+          time: act.time,
+          venue: act.venue,
+          dayLabel
+        });
+      }
+
       function renderDetailCard(item) {
         if (!item) {
           els.detailCard.hidden = true;
@@ -1991,9 +2498,17 @@
         const meta = CATEGORY_META[item.cat];
         els.detailBadge.className = `pin-badge cat-${item.cat}`;
         els.detailBadge.textContent = item.star ? `★${item.num}` : item.num;
-        els.detailTitle.textContent = item.name;
-        els.detailSubtitle.textContent = `${meta.label} · ${item.level}`;
-        els.detailDesc.textContent = item.desc;
+
+        if (state.selectedActivity) {
+          const a = state.selectedActivity;
+          els.detailTitle.textContent = a.title;
+          els.detailSubtitle.textContent = `${a.dayLabel} · ${a.time} · ${a.venue}`;
+          els.detailDesc.textContent = `Complimentary resort activity hosted at ${a.venue} (near ${item.name}). Weather backup location: Pool Lobby.`;
+        } else {
+          els.detailTitle.textContent = item.name;
+          els.detailSubtitle.textContent = `${meta.label} · ${item.level}`;
+          els.detailDesc.textContent = item.desc;
+        }
 
         els.detailMetrics.innerHTML = '';
         const areaPill = document.createElement('span');

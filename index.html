@@ -1,0 +1,2250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rio Mar Resort Interactive Map &amp; Wayfinder</title>
+  <style>
+    :root {
+      --pine-900: #182b26;
+      --pine-800: #223b34;
+      --pine-700: #2e4f46;
+      --pine-100: #e7efec;
+      --sand-50: #fbfaf7;
+      --sand-100: #f3efe7;
+      --sand-200: #e4ddd0;
+      --ink-900: #192421;
+      --ink-600: #4b5c57;
+      --ink-500: #62736e;
+      --cat-area: #864253;
+      --cat-area-bg: #f6eaed;
+      --cat-dining: #de6656;
+      --cat-dining-bg: #fdf0ee;
+      --cat-rec: #c9971d;
+      --cat-rec-fill: #f0ca59;
+      --cat-rec-bg: #fcf6e1;
+      --cat-room: #375c73;
+      --cat-room-bg: #eaf1f5;
+      --ocean-deep: #4e8da8;
+      --ocean-mid: #74b2c9;
+      --ocean-light: #a6d5e3;
+      --gps-blue: #1a73e8;
+      --focus-ring: #0b57d0;
+      --shadow-sm: 0 1px 3px rgba(24, 43, 38, 0.08);
+      --shadow-md: 0 6px 20px rgba(24, 43, 38, 0.14);
+      --shadow-lg: 0 14px 36px rgba(24, 43, 38, 0.22);
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 18px;
+      --radius-pill: 999px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-serif: Georgia, "Times New Roman", serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      inline-size: 100%;
+      block-size: 100dvh;
+      font-family: var(--font-sans);
+      color: var(--ink-900);
+      background: var(--sand-100);
+      overflow: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      inline-size: 1px !important;
+      block-size: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    :where(button, input, select, a, [tabindex="0"]):focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    /* App Shell Layout */
+    .app-shell {
+      display: grid;
+      inline-size: 100%;
+      block-size: 100dvh;
+      grid-template-columns: minmax(320px, 390px) 1fr;
+      grid-template-rows: auto 1fr;
+      grid-template-areas:
+        "header header"
+        "sidebar map";
+    }
+
+    /* Header */
+    .app-header {
+      grid-area: header;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 0.65rem;
+      padding-inline: 1.15rem;
+      background: linear-gradient(135deg, var(--pine-900) 0%, var(--pine-800) 100%);
+      color: #ffffff;
+      border-block-end: 1px solid rgba(255, 255, 255, 0.12);
+      z-index: 20;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      min-inline-size: 0;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      inline-size: 38px;
+      block-size: 38px;
+      border-radius: 9px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      flex-shrink: 0;
+    }
+
+    .brand-text h1 {
+      margin: 0;
+      font-family: var(--font-serif);
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      line-height: 1.15;
+    }
+
+    .brand-sub {
+      margin: 0.12rem 0 0;
+      font-size: 0.67rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #c5d9d2;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-gps {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      min-block-size: 36px;
+      padding-block: 0.42rem;
+      padding-inline: 0.85rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.18s ease, border-color 0.18s ease, transform 0.12s ease;
+    }
+
+    .btn-gps:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-gps[aria-pressed="true"] {
+      background: var(--gps-blue);
+      border-color: #8ab4f8;
+    }
+
+    .btn-gps .gps-dot {
+      inline-size: 8px;
+      block-size: 8px;
+      border-radius: 50%;
+      background: #9ce0b8;
+      flex-shrink: 0;
+    }
+
+    .btn-gps[aria-pressed="true"] .gps-dot {
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.35);
+    }
+
+    .btn-secondary-hdr {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.38rem;
+      min-block-size: 36px;
+      padding-block: 0.42rem;
+      padding-inline: 0.75rem;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: #e4efeb;
+      font-size: 0.8rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.18s ease;
+    }
+
+    .btn-secondary-hdr:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .btn-secondary-hdr[aria-pressed="true"] {
+      background: #f0ca59;
+      color: var(--pine-900);
+      border-color: #f0ca59;
+      font-weight: 700;
+    }
+
+    /* Sidebar Directory */
+    .sidebar {
+      grid-area: sidebar;
+      display: flex;
+      flex-direction: column;
+      min-block-size: 0;
+      background: var(--sand-50);
+      border-inline-end: 1px solid var(--sand-200);
+      z-index: 10;
+    }
+
+    .search-panel {
+      padding: 0.85rem 1rem 0.7rem;
+      background: #ffffff;
+      border-block-end: 1px solid var(--sand-200);
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .search-field-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      inset-inline-start: 0.75rem;
+      color: var(--ink-500);
+      pointer-events: none;
+    }
+
+    .search-input {
+      inline-size: 100%;
+      min-block-size: 40px;
+      padding-block: 0.5rem;
+      padding-inline: 2.3rem 2.2rem;
+      border: 1.5px solid var(--sand-200);
+      border-radius: var(--radius-md);
+      background: var(--sand-50);
+      color: var(--ink-900);
+      font-size: 0.92rem;
+      font-family: inherit;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .search-input:focus {
+      background: #ffffff;
+      border-color: var(--pine-700);
+    }
+
+    .search-clear {
+      position: absolute;
+      inset-inline-end: 0.4rem;
+      display: grid;
+      place-items: center;
+      inline-size: 28px;
+      block-size: 28px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: var(--ink-500);
+      cursor: pointer;
+    }
+
+    .search-clear:hover {
+      background: var(--sand-200);
+      color: var(--ink-900);
+    }
+
+    .search-clear[hidden] {
+      display: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      flex-wrap: wrap;
+      flex-wrap: balance;
+      gap: 0.38rem;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-block-size: 30px;
+      padding-block: 0.28rem;
+      padding-inline: 0.65rem;
+      border: 1px solid var(--sand-200);
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      color: var(--ink-600);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip:hover {
+      border-color: var(--pine-700);
+      color: var(--ink-900);
+    }
+
+    .chip[aria-pressed="true"] {
+      background: var(--pine-800);
+      border-color: var(--pine-800);
+      color: #ffffff;
+    }
+
+    .chip-swatch {
+      inline-size: 9px;
+      block-size: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .swatch-area { background: var(--cat-area); }
+    .swatch-dining { background: var(--cat-dining); }
+    .swatch-rec { background: var(--cat-rec-fill); border: 1px solid #b58815; }
+    .swatch-room { background: var(--cat-room); }
+
+    .list-meta-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding-block: 0.45rem;
+      padding-inline: 1rem;
+      background: var(--sand-100);
+      border-block-end: 1px solid var(--sand-200);
+      font-size: 0.76rem;
+      color: var(--ink-600);
+    }
+
+    .sort-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.22rem 0.55rem;
+      border: 1px solid var(--sand-200);
+      border-radius: var(--radius-pill);
+      background: #ffffff;
+      color: var(--ink-600);
+      font-size: 0.73rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .sort-toggle[aria-pressed="true"] {
+      background: #e8f0fe;
+      border-color: var(--gps-blue);
+      color: #174ea6;
+    }
+
+    /* GPS Status Banner inside sidebar */
+    .gps-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      padding: 0.65rem 1rem;
+      background: #eef4fc;
+      border-block-end: 1px solid #cfe0fa;
+      font-size: 0.79rem;
+      color: #173c73;
+    }
+
+    .gps-banner[hidden] {
+      display: none;
+    }
+
+    .gps-banner-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .gps-sim-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+    }
+
+    .gps-select {
+      flex: 1 1 160px;
+      min-block-size: 30px;
+      padding: 0.2rem 0.45rem;
+      border: 1px solid #b5cef7;
+      border-radius: 6px;
+      background: #ffffff;
+      color: var(--ink-900);
+      font-size: 0.77rem;
+      font-family: inherit;
+    }
+
+    .btn-mini {
+      min-block-size: 28px;
+      padding: 0.2rem 0.55rem;
+      border: 1px solid #b5cef7;
+      border-radius: 6px;
+      background: #ffffff;
+      color: #174ea6;
+      font-size: 0.74rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-mini:hover {
+      background: #dce8fc;
+    }
+
+    /* Directory Scrollable List */
+    .directory-scroll {
+      flex: 1 1 auto;
+      min-block-size: 0;
+      overflow-y: auto;
+      scrollbar-gutter: stable;
+      overscroll-behavior: contain;
+      padding: 0.6rem 0.75rem 1.25rem;
+    }
+
+    .room-finder-card {
+      margin-block-end: 0.75rem;
+      padding: 0.85rem;
+      border-radius: var(--radius-md);
+      background: linear-gradient(135deg, #eaf1f5 0%, #f5f9fb 100%);
+      border: 1.5px solid #9ab9cc;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .room-finder-card h2 {
+      margin: 0 0 0.25rem;
+      font-size: 0.95rem;
+      color: var(--pine-900);
+    }
+
+    .room-finder-card p {
+      margin: 0 0 0.55rem;
+      font-size: 0.82rem;
+      color: var(--ink-600);
+    }
+
+    .directory-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.38rem;
+    }
+
+    .dir-item-btn {
+      display: grid;
+      grid-template-columns: 32px 1fr auto;
+      align-items: center;
+      gap: 0.65rem;
+      inline-size: 100%;
+      padding: 0.58rem 0.68rem;
+      border: 1px solid transparent;
+      border-radius: var(--radius-md);
+      background: #ffffff;
+      color: var(--ink-900);
+      text-align: start;
+      cursor: pointer;
+      box-shadow: 0 1px 2px rgba(24, 43, 38, 0.04);
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+    }
+
+    .dir-item-btn:hover {
+      border-color: var(--sand-200);
+      background: #fcfbf9;
+    }
+
+    .dir-item-btn[aria-current="true"] {
+      border-color: var(--pine-700);
+      background: var(--pine-100);
+      box-shadow: 0 0 0 2px rgba(46, 79, 70, 0.18);
+    }
+
+    .pin-badge {
+      display: grid;
+      place-items: center;
+      inline-size: 30px;
+      block-size: 30px;
+      border-radius: 50%;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      border: 2px solid #ffffff;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .pin-badge.cat-area { background: var(--cat-area); color: #ffffff; }
+    .pin-badge.cat-dining { background: var(--cat-dining); color: #ffffff; }
+    .pin-badge.cat-rec { background: var(--cat-rec-fill); color: var(--pine-900); }
+    .pin-badge.cat-room { background: var(--cat-room); color: #ffffff; font-size: 0.68rem; }
+
+    .dir-item-body {
+      min-inline-size: 0;
+    }
+
+    .dir-item-name {
+      display: block;
+      font-size: 0.87rem;
+      font-weight: 650;
+      line-height: 1.25;
+      color: var(--ink-900);
+    }
+
+    .dir-item-sub {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      margin-block-start: 0.15rem;
+      font-size: 0.73rem;
+      color: var(--ink-500);
+    }
+
+    .pill-tag {
+      display: inline-block;
+      padding: 0.08rem 0.42rem;
+      border-radius: 5px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      background: var(--sand-100);
+      color: var(--ink-600);
+    }
+
+    .pill-tag.inset-tag {
+      background: #e2efe8;
+      color: #1f543b;
+    }
+
+    .dir-item-dist {
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--gps-blue);
+      white-space: nowrap;
+      text-align: end;
+    }
+
+    .empty-state {
+      padding: 2rem 1rem;
+      text-align: center;
+      color: var(--ink-500);
+      font-size: 0.88rem;
+    }
+
+    /* Map Stage */
+    .map-stage {
+      grid-area: map;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      min-inline-size: 0;
+      min-block-size: 0;
+      background: #9db7a2;
+      overflow: hidden;
+    }
+
+    .map-toolbar {
+      position: absolute;
+      inset-block-start: 0.85rem;
+      inset-inline-start: 0.85rem;
+      inset-inline-end: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      pointer-events: none;
+      z-index: 12;
+    }
+
+    .map-toolbar > * {
+      pointer-events: auto;
+    }
+
+    .view-switcher {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 43, 38, 0.88);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .view-btn {
+      min-block-size: 32px;
+      padding: 0.3rem 0.85rem;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: #d6e4df;
+      font-size: 0.79rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.16s ease, color 0.16s ease;
+    }
+
+    .view-btn[aria-pressed="true"] {
+      background: #ffffff;
+      color: var(--pine-900);
+    }
+
+    .zoom-controls {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 3px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      box-shadow: var(--shadow-md);
+    }
+
+    .zoom-btn {
+      display: grid;
+      place-items: center;
+      min-inline-size: 32px;
+      min-block-size: 32px;
+      padding-inline: 0.45rem;
+      border: none;
+      border-radius: var(--radius-pill);
+      background: transparent;
+      color: var(--pine-900);
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .zoom-btn:hover {
+      background: var(--sand-100);
+    }
+
+    .tap-mode-banner {
+      position: absolute;
+      inset-block-start: 3.7rem;
+      inset-inline-start: 50%;
+      transform: translateX(-50%);
+      padding: 0.45rem 0.95rem;
+      border-radius: var(--radius-pill);
+      background: var(--pine-900);
+      color: #f0ca59;
+      font-size: 0.8rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-md);
+      z-index: 14;
+      white-space: nowrap;
+    }
+
+    .tap-mode-banner[hidden] {
+      display: none;
+    }
+
+    .map-viewport {
+      flex: 1 1 auto;
+      inline-size: 100%;
+      block-size: 100%;
+      position: relative;
+      cursor: grab;
+      touch-action: none;
+      user-select: none;
+    }
+
+    .map-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    .map-viewport.is-placing {
+      cursor: crosshair;
+    }
+
+    .map-svg {
+      display: block;
+      inline-size: 100%;
+      block-size: 100%;
+    }
+
+    /* Interactive SVG Pins */
+    .map-pin {
+      cursor: pointer;
+      transition: opacity 0.18s ease;
+    }
+
+    .map-pin .pin-ring {
+      transition: transform 0.18s ease, stroke-width 0.18s ease;
+      transform-box: fill-box;
+      transform-origin: center;
+    }
+
+    .map-pin:hover .pin-ring,
+    .map-pin:focus-visible .pin-ring {
+      transform: scale(1.22);
+    }
+
+    .map-pin.is-dimmed {
+      opacity: 0.24;
+    }
+
+    .map-pin.is-selected .pin-ring {
+      transform: scale(1.36);
+      stroke: #ffffff;
+      stroke-width: 3.2;
+      filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.38));
+    }
+
+    .pin-pulse {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: pinPulse 1.8s ease-out infinite;
+    }
+
+    @keyframes pinPulse {
+      0% { transform: scale(1); opacity: 0.85; }
+      100% { transform: scale(2.5); opacity: 0; }
+    }
+
+    .gps-halo {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: gpsPulse 2.2s ease-out infinite;
+    }
+
+    @keyframes gpsPulse {
+      0% { transform: scale(0.8); opacity: 0.55; }
+      100% { transform: scale(2.6); opacity: 0; }
+    }
+
+    .route-line {
+      stroke-dasharray: 8 6;
+      animation: dashFlow 1.2s linear infinite;
+    }
+
+    @keyframes dashFlow {
+      to { stroke-dashoffset: -28; }
+    }
+
+    /* Floating Detail Card */
+    .detail-card {
+      position: absolute;
+      inset-block-end: 1rem;
+      inset-inline-start: 1rem;
+      inline-size: min(370px, calc(100% - 2rem));
+      padding: 1rem 1.05rem;
+      border-radius: var(--radius-lg);
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(24, 43, 38, 0.12);
+      box-shadow: var(--shadow-lg);
+      z-index: 15;
+    }
+
+    .detail-card[hidden] {
+      display: none;
+    }
+
+    .detail-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+    }
+
+    .detail-title-wrap {
+      flex: 1 1 auto;
+      min-inline-size: 0;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 1.02rem;
+      font-weight: 750;
+      color: var(--pine-900);
+      line-height: 1.25;
+    }
+
+    .detail-subtitle {
+      margin: 0.2rem 0 0;
+      font-size: 0.78rem;
+      color: var(--ink-600);
+    }
+
+    .detail-close {
+      display: grid;
+      place-items: center;
+      inline-size: 30px;
+      block-size: 30px;
+      border: none;
+      border-radius: 50%;
+      background: var(--sand-100);
+      color: var(--ink-600);
+      font-size: 1.1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .detail-close:hover {
+      background: var(--sand-200);
+      color: var(--ink-900);
+    }
+
+    .detail-desc {
+      margin: 0.65rem 0 0.75rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--ink-600);
+    }
+
+    .detail-metrics {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-block-end: 0.75rem;
+    }
+
+    .metric-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+      padding: 0.26rem 0.6rem;
+      border-radius: var(--radius-pill);
+      background: var(--pine-100);
+      color: var(--pine-900);
+      font-size: 0.75rem;
+      font-weight: 650;
+    }
+
+    .metric-pill.gps-metric {
+      background: #e8f0fe;
+      color: #174ea6;
+    }
+
+    .detail-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-block-size: 34px;
+      padding: 0.38rem 0.8rem;
+      border: none;
+      border-radius: var(--radius-sm);
+      background: var(--pine-800);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 650;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--pine-900);
+    }
+
+    .btn-outline {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.35rem;
+      min-block-size: 34px;
+      padding: 0.38rem 0.75rem;
+      border: 1px solid var(--sand-200);
+      border-radius: var(--radius-sm);
+      background: #ffffff;
+      color: var(--ink-900);
+      font-size: 0.8rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .btn-outline:hover {
+      background: var(--sand-100);
+    }
+
+    /* Legend pill at bottom-right */
+    .map-legend-pill {
+      position: absolute;
+      inset-block-end: 1rem;
+      inset-inline-end: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      padding: 0.45rem 0.8rem;
+      border-radius: var(--radius-pill);
+      background: rgba(24, 43, 38, 0.86);
+      color: #eef5f2;
+      font-size: 0.72rem;
+      font-weight: 600;
+      backdrop-filter: blur(8px);
+      z-index: 11;
+    }
+
+    .legend-key {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    /* Responsive Mobile Layout */
+    @media (max-width: 860px) {
+      .app-shell {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 46dvh 1fr;
+        grid-template-areas:
+          "header"
+          "map"
+          "sidebar";
+      }
+
+      .sidebar {
+        border-inline-end: none;
+        border-block-start: 1px solid var(--sand-200);
+      }
+
+      .brand-sub {
+        display: none;
+      }
+
+      .map-legend-pill {
+        display: none;
+      }
+
+      .detail-card {
+        inset-block-end: 0.55rem;
+        inset-inline-start: 0.55rem;
+        inline-size: calc(100% - 1.1rem);
+        padding: 0.8rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .pin-pulse, .gps-halo, .route-line {
+        animation: none;
+      }
+      * {
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#f0ca59" stroke-width="2" stroke-linecap="round">
+            <path d="M3 7c2.5-2 5.5-2 8 0s5.5 2 8 0"/>
+            <path d="M3 12c2.5-2 5.5-2 8 0s5.5 2 8 0"/>
+            <path d="M3 17c2.5-2 5.5-2 8 0s5.5 2 8 0"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>RIO MAR</h1>
+          <p class="brand-sub">Rainforest · Beach · Golf · Spa · Wayfinder</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" id="btn-locate" class="btn-gps" aria-pressed="false">
+          <span class="gps-dot" aria-hidden="true"></span>
+          <span id="btn-locate-label">Locate Me</span>
+        </button>
+        <button type="button" id="btn-tap-spot" class="btn-secondary-hdr" aria-pressed="false">
+          Set My Spot
+        </button>
+      </div>
+    </header>
+
+    <aside class="sidebar" aria-label="Resort Directory">
+      <div class="search-panel">
+        <search>
+          <label for="search-input" class="visually-hidden">Search resort areas, restaurants, pools, activities, or room numbers</label>
+          <div class="search-field-wrap">
+            <svg class="search-icon" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+              <circle cx="11" cy="11" r="7.5"/>
+              <path d="m20 20-3.8-3.8"/>
+            </svg>
+            <input
+              type="search"
+              id="search-input"
+              class="search-input"
+              placeholder="Search pool, bar, spa, or room # (e.g. 4025)..."
+              autocomplete="off"
+            >
+            <button type="button" id="search-clear" class="search-clear" aria-label="Clear search" hidden>
+              <span aria-hidden="true">&times;</span>
+            </button>
+          </div>
+        </search>
+
+        <div class="filter-chips" role="group" aria-label="Filter by category">
+          <button type="button" class="chip" data-cat="all" aria-pressed="true">All</button>
+          <button type="button" class="chip" data-cat="area" aria-pressed="false">
+            <span class="chip-swatch swatch-area" aria-hidden="true"></span>Areas
+          </button>
+          <button type="button" class="chip" data-cat="dining" aria-pressed="false">
+            <span class="chip-swatch swatch-dining" aria-hidden="true"></span>Dining &amp; Bars
+          </button>
+          <button type="button" class="chip" data-cat="rec" aria-pressed="false">
+            <span class="chip-swatch swatch-rec" aria-hidden="true"></span>Recreations
+          </button>
+          <button type="button" class="chip" data-cat="room" aria-pressed="false">
+            <span class="chip-swatch swatch-room" aria-hidden="true"></span>Guestrooms
+          </button>
+        </div>
+      </div>
+
+      <div id="gps-banner" class="gps-banner" role="status" aria-live="polite" hidden>
+        <div class="gps-banner-row">
+          <strong id="gps-status-text">Checking GPS...</strong>
+          <button type="button" id="btn-gps-dismiss" class="btn-mini" aria-label="Hide location bar">Hide</button>
+        </div>
+        <div id="gps-detail-text"></div>
+        <div class="gps-sim-controls">
+          <label for="sim-preset" class="visually-hidden">Simulate on-resort location</label>
+          <select id="sim-preset" class="gps-select">
+            <option value="">Simulate on-resort spot...</option>
+            <option value="entrance">Resort Main Entrance (Lvl. 3)</option>
+            <option value="margaritaville">Margaritaville Front Desk</option>
+            <option value="turtlecove">Turtle Cove Adventure Pool</option>
+            <option value="oceanterrace">Ocean Terrace / Conference Center</option>
+            <option value="seabreeze">Seabreeze &amp; Beach Deck</option>
+            <option value="countryclub">Rio Mar Country Club (Golf)</option>
+          </select>
+          <button type="button" id="btn-clear-pos" class="btn-mini">Clear</button>
+        </div>
+      </div>
+
+      <div class="list-meta-bar">
+        <span id="results-count" aria-live="polite">41 resort features</span>
+        <button type="button" id="btn-sort-nearest" class="sort-toggle" aria-pressed="false">
+          Sort by Nearest
+        </button>
+      </div>
+
+      <div class="directory-scroll">
+        <div id="room-finder-slot"></div>
+        <ul id="directory-list" class="directory-list" role="list"></ul>
+      </div>
+    </aside>
+
+    <main class="map-stage" aria-label="Interactive Resort Map">
+      <div class="map-toolbar">
+        <div class="view-switcher" role="group" aria-label="Map view">
+          <button type="button" id="view-main" class="view-btn" aria-pressed="true">Main Resort</button>
+          <button type="button" id="view-overview" class="view-btn" aria-pressed="false">Full Property &amp; Golf</button>
+        </div>
+
+        <div class="zoom-controls" role="group" aria-label="Map zoom controls">
+          <button type="button" id="btn-zoom-in" class="zoom-btn" aria-label="Zoom in">+</button>
+          <button type="button" id="btn-zoom-out" class="zoom-btn" aria-label="Zoom out">&minus;</button>
+          <button type="button" id="btn-zoom-reset" class="zoom-btn" aria-label="Reset map view" style="font-size:0.75rem;">Reset</button>
+        </div>
+      </div>
+
+      <div id="tap-mode-banner" class="tap-mode-banner" hidden>
+        Tap anywhere on the map to set your current position
+      </div>
+
+      <div id="map-viewport" class="map-viewport">
+        <!-- Main Resort Map SVG -->
+        <svg id="svg-main" class="map-svg" viewBox="0 0 1000 680" role="img" aria-label="Wyndham Grand Rio Mar Main Resort Map">
+          <defs>
+            <linearGradient id="oceanGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#4e8da8"/>
+              <stop offset="68%" stop-color="#6daec6"/>
+              <stop offset="100%" stop-color="#a8d8e6"/>
+            </linearGradient>
+            <linearGradient id="rainforestGrad" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#7fa37c"/>
+              <stop offset="100%" stop-color="#688d68"/>
+            </linearGradient>
+            <linearGradient id="poolGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#87d7f4"/>
+              <stop offset="100%" stop-color="#5bbbe0"/>
+            </linearGradient>
+          </defs>
+
+          <g id="main-transform">
+            <!-- Base Grounds -->
+            <rect x="0" y="0" width="1000" height="680" fill="#a2bc9b"/>
+
+            <!-- Atlantic Ocean & Shoreline -->
+            <path d="M0,0 L1000,0 L1000,96 Q750,148 500,142 Q250,136 0,94 Z" fill="url(#oceanGrad)"/>
+            <path d="M0,94 Q250,136 500,142 Q750,148 1000,96 L1000,126 Q750,174 500,168 Q250,162 0,124 Z" fill="#f7f5ef"/>
+            <text x="390" y="56" fill="#ffffff" font-family="Georgia, serif" font-size="22" letter-spacing="2" opacity="0.92">Atlantic Ocean</text>
+
+            <!-- Coastal Lawn & Gardens -->
+            <path d="M0,124 Q250,162 500,168 Q750,174 1000,126 L1000,445 Q840,475 690,460 Q500,440 310,465 Q140,485 0,430 Z" fill="#cce2b8"/>
+
+            <!-- Rainforest Hillside South -->
+            <path d="M0,415 Q160,465 340,445 Q520,425 710,448 Q860,462 1000,415 L1000,680 L0,680 Z" fill="url(#rainforestGrad)"/>
+
+            <!-- Walkways & Resort Roads -->
+            <path d="M18,148 Q75,180 78,245 L108,392 Q195,470 350,502 Q485,528 552,582 L542,680" fill="none" stroke="#f2f0e8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M552,582 Q635,468 795,432 Q905,405 942,272 L958,150" fill="none" stroke="#f2f0e8" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+            <path d="M84,215 Q170,188 295,198 Q430,206 565,200 Q715,196 865,175 L948,152" fill="none" stroke="#f6f4ec" stroke-width="8" stroke-linecap="round"/>
+            <path d="M350,285 Q420,240 492,248 Q560,256 618,295" fill="none" stroke="#f6f4ec" stroke-width="7"/>
+            <path d="M535,200 L542,295" fill="none" stroke="#f6f4ec" stroke-width="7"/>
+
+            <!-- Pools -->
+            <!-- Margaritaville Pool -->
+            <path d="M388,246 Q418,232 454,240 Q470,254 452,274 Q420,286 392,274 Q376,260 388,246 Z" fill="url(#poolGrad)" stroke="#ffffff" stroke-width="3"/>
+            <!-- Aura Adult Swim Lounge -->
+            <path d="M622,240 Q658,230 688,242 Q694,264 672,276 Q642,282 618,266 Z" fill="url(#poolGrad)" stroke="#ffffff" stroke-width="3"/>
+            <!-- Turtle Cove Adventure Pool & Coqui Splash -->
+            <path d="M716,232 Q746,214 786,226 Q816,238 812,268 Q806,294 776,304 Q742,306 722,284 Q702,258 716,232 Z" fill="url(#poolGrad)" stroke="#ffffff" stroke-width="3"/>
+
+            <!-- Conference Center Complex (Left) -->
+            <g transform="rotate(-14 205 330)">
+              <rect x="92" y="254" width="234" height="136" rx="4" fill="#9c897d" stroke="#7c6b60" stroke-width="2"/>
+              <path d="M135,264 L135,380 M265,264 L265,380" stroke="#b3a196" stroke-width="2" opacity="0.6"/>
+              <text x="205" y="370" text-anchor="middle" fill="#f7f2eb" font-size="11" font-weight="700" letter-spacing="1">CONFERENCE CENTER</text>
+            </g>
+
+            <!-- Margaritaville Building (Slate Blue) -->
+            <path d="M366,296 L402,296 L402,315 L458,315 L458,274 L498,274 L498,354 L366,354 Z" fill="#4f748c" stroke="#365366" stroke-width="2"/>
+            <text x="430" y="335" text-anchor="middle" fill="#ffffff" font-size="10.5" font-weight="700" letter-spacing="0.6">MARGARITAVILLE</text>
+            <text x="430" y="346" text-anchor="middle" fill="#d4e6f0" font-size="7.5" letter-spacing="0.5">VACATION CLUB</text>
+
+            <!-- Central Lobby & Atrium -->
+            <path d="M366,354 L498,354 L535,332 L615,332 L652,354 L652,398 L595,398 L595,428 L556,428 L556,398 L452,398 L412,374 L366,374 Z" fill="#8b776c" stroke="#6d5c52" stroke-width="2"/>
+            <path d="M494,352 L536,332 L616,332 L656,352 L656,386 L494,386 Z" fill="#2c3a39" stroke="#1d2827" stroke-width="2"/>
+
+            <!-- Rio Mar Main Hotel Building (Charcoal Slate) -->
+            <path d="M652,282 L692,282 L692,320 L786,320 L786,306 L812,306 L812,372 L652,372 Z" fill="#243130" stroke="#172020" stroke-width="2"/>
+            <text x="734" y="352" text-anchor="middle" fill="#ffffff" font-size="11.5" font-family="Georgia, serif" font-weight="700" letter-spacing="1.6">RIO MAR</text>
+
+            <!-- Seabreeze Pavilion (East) -->
+            <path d="M826,282 Q854,264 888,284 Q902,312 878,334 Q846,342 824,316 Z" fill="#8f786b" stroke="#705d52" stroke-width="2"/>
+
+            <!-- Basketball Court -->
+            <rect x="875" y="252" width="24" height="16" rx="2" transform="rotate(32 887 260)" fill="#2d4c7c" stroke="#ffffff" stroke-width="1.5"/>
+
+            <!-- Beach Deck -->
+            <rect x="844" y="168" width="38" height="18" rx="2" transform="rotate(-14 863 177)" fill="#7d6452" stroke="#f7f5ef" stroke-width="1.5"/>
+
+            <!-- Restroom Markers (matching the 3 blue icons on sign) -->
+            <g aria-hidden="true">
+              <circle cx="478" cy="274" r="10" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.8"/>
+              <text x="478" y="277.5" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">WC</text>
+              <circle cx="672" cy="282" r="10" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.8"/>
+              <text x="672" y="285.5" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">WC</text>
+              <circle cx="876" cy="342" r="10" fill="#2b6cb0" stroke="#ffffff" stroke-width="1.8"/>
+              <text x="876" y="345.5" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="700">WC</text>
+            </g>
+
+            <!-- Clickable Mini-Inset Preview Card (bottom-right) -->
+            <g id="inset-launcher" role="button" tabindex="0" aria-label="Switch to Full Property and Golf Overview Map" style="cursor:pointer;">
+              <rect x="752" y="476" width="224" height="182" rx="10" fill="#ffffff" stroke="#223b34" stroke-width="3"/>
+              <rect x="760" y="484" width="208" height="142" rx="6" fill="#cce2b8"/>
+              <path d="M760,484 L968,484 L968,512 Q885,530 760,552 Z" fill="#89c4d9"/>
+              <path d="M902,512 Q934,500 968,522 L968,572 Q926,574 900,550 Z" fill="#6b8f6c"/>
+              <path d="M785,568 Q830,545 872,575 Q850,598 796,592 Z" fill="#6e9968"/>
+              <circle cx="848" cy="512" r="10" fill="#243130"/>
+              <text x="848" y="515" text-anchor="middle" fill="#ffffff" font-size="6.5" font-weight="700">RM</text>
+              <circle cx="928" cy="596" r="6" fill="#de6656"/>
+              <circle cx="922" cy="608" r="6" fill="#f0ca59"/>
+              <circle cx="944" cy="566" r="6" fill="#f0ca59"/>
+              <text x="864" y="647" text-anchor="middle" fill="#223b34" font-size="11.5" font-weight="700">Full Property &amp; Golf &rarr;</text>
+            </g>
+
+            <!-- Dynamic layers -->
+            <g id="main-route-layer"></g>
+            <g id="main-pins-layer"></g>
+            <g id="main-gps-layer"></g>
+          </g>
+        </svg>
+
+        <!-- Full Property & Golf Overview SVG -->
+        <svg id="svg-overview" class="map-svg" viewBox="0 0 1000 680" role="img" aria-label="Wyndham Grand Rio Mar Full Property and Golf Overview Map" hidden>
+          <g id="overview-transform">
+            <rect x="0" y="0" width="1000" height="680" fill="#c7deb3"/>
+
+            <!-- Atlantic Ocean NW -->
+            <path d="M0,0 L775,0 L750,52 Q580,145 360,218 Q185,260 0,275 Z" fill="#77b6ce"/>
+            <path d="M0,275 Q185,260 360,218 Q580,145 750,52 L772,72 Q595,168 370,242 Q192,286 0,298 Z" fill="#f7f5ef"/>
+            <text x="200" y="110" fill="#ffffff" font-family="Georgia, serif" font-size="24" letter-spacing="2" opacity="0.92">Atlantic Ocean</text>
+
+            <!-- Mameyes River (NE) -->
+            <path d="M775,0 Q805,110 865,165 Q935,230 1000,260 L1000,222 Q940,192 890,140 Q842,90 818,0 Z" fill="#6fb0c8"/>
+            <text x="908" y="160" fill="#ffffff" font-size="13" font-weight="700" transform="rotate(38 908 160)">Mameyes River</text>
+
+            <!-- Tropical Nature Preserve (East) -->
+            <path d="M625,180 Q715,120 825,155 Q912,215 925,318 Q845,355 745,375 Q645,365 612,295 Q595,230 625,180 Z" fill="#6b8e6b"/>
+            <text x="748" y="268" text-anchor="middle" fill="#e6f2e5" font-size="14" font-weight="700" letter-spacing="1">MAMEYES PRESERVE</text>
+
+            <!-- Golf Fairways & Lagoons -->
+            <path d="M165,375 Q275,325 385,375 Q340,425 225,415 Z" fill="#6c9a68"/>
+            <path d="M295,425 Q425,388 525,435 Q475,485 335,472 Z" fill="#6c9a68"/>
+            <path d="M355,495 Q490,468 585,520 Q525,565 390,545 Z" fill="#6c9a68"/>
+            <path d="M195,475 Q280,455 320,515 Q265,555 190,520 Z" fill="#88c7e0"/>
+            <path d="M510,415 Q560,400 582,440 Q552,472 505,452 Z" fill="#88c7e0"/>
+            <text x="345" y="458" text-anchor="middle" fill="#edf7ec" font-size="13" font-weight="700" letter-spacing="1.4">OCEAN &amp; RIVER GOLF COURSES</text>
+
+            <!-- Property Roads -->
+            <path d="M108,308 L138,492 Q188,585 345,625 L685,642" fill="none" stroke="#f5f3eb" stroke-width="14" stroke-linecap="round"/>
+            <path d="M585,155 Q568,265 622,385 L712,568 L745,672" fill="none" stroke="#f5f3eb" stroke-width="15" stroke-linecap="round"/>
+            <path d="M108,308 Q280,305 445,265 Q535,245 585,220" fill="none" stroke="#f5f3eb" stroke-width="12" stroke-linecap="round"/>
+            <path d="M622,385 Q710,415 790,425" fill="none" stroke="#f5f3eb" stroke-width="11" stroke-linecap="round"/>
+            <path d="M598,140 Q700,98 835,108" fill="none" stroke="#f5f3eb" stroke-width="10" stroke-linecap="round" stroke-dasharray="10 8"/>
+
+            <!-- Main Resort Footprint (clickable to return to Main Resort) -->
+            <g id="overview-to-main" role="button" tabindex="0" aria-label="Return to detailed Main Resort Map" style="cursor:pointer;">
+              <path d="M398,216 L512,165 L526,192 L414,244 Z" fill="#7d6b61" stroke="#243130" stroke-width="2.5"/>
+              <circle cx="432" cy="148" r="28" fill="#243130" stroke="#ffffff" stroke-width="3"/>
+              <text x="432" y="146" text-anchor="middle" fill="#ffffff" font-size="10" font-family="Georgia, serif" font-weight="700">RIO MAR</text>
+              <text x="432" y="159" text-anchor="middle" fill="#f0ca59" font-size="7.5" font-weight="700">ZOOM IN</text>
+            </g>
+
+            <!-- Tennis / Racquet Center Courts -->
+            <g transform="rotate(22 818 446)">
+              <rect x="782" y="422" width="68" height="48" rx="4" fill="#2d4c7c" stroke="#ffffff" stroke-width="2"/>
+              <line x1="782" y1="446" x2="850" y2="446" stroke="#ffffff" stroke-width="1.5"/>
+              <line x1="816" y1="422" x2="816" y2="470" stroke="#ffffff" stroke-width="1.5"/>
+            </g>
+
+            <!-- Main Entrance Label -->
+            <text x="792" y="646" text-anchor="middle" fill="#2c453c" font-size="14" font-weight="700">Main Resort Entrance</text>
+
+            <!-- Dynamic layers -->
+            <g id="overview-route-layer"></g>
+            <g id="overview-pins-layer"></g>
+            <g id="overview-gps-layer"></g>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Selected Feature Detail Card -->
+      <section id="detail-card" class="detail-card" aria-label="Selected location details" hidden>
+        <div class="detail-top">
+          <div id="detail-badge" class="pin-badge cat-area" aria-hidden="true">1</div>
+          <div class="detail-title-wrap">
+            <h2 id="detail-title" class="detail-title">Resort Main Entrance</h2>
+            <p id="detail-subtitle" class="detail-subtitle">Main Areas &amp; Services · Level 3</p>
+          </div>
+          <button type="button" id="detail-close" class="detail-close" aria-label="Close details">&times;</button>
+        </div>
+        <p id="detail-desc" class="detail-desc"></p>
+        <div id="detail-metrics" class="detail-metrics"></div>
+        <div class="detail-actions">
+          <button type="button" id="btn-center-pin" class="btn-primary">Center on Map</button>
+          <a id="btn-google-maps" class="btn-outline" href="#" target="_blank" rel="noopener noreferrer">Walk in Google Maps</a>
+        </div>
+      </section>
+
+      <!-- Compact Map Legend -->
+      <div class="map-legend-pill" aria-hidden="true">
+        <span class="legend-key"><span class="chip-swatch swatch-area"></span>Areas</span>
+        <span class="legend-key"><span class="chip-swatch swatch-dining"></span>Dining</span>
+        <span class="legend-key"><span class="chip-swatch swatch-rec"></span>Recreations</span>
+        <span class="legend-key"><span class="chip-swatch" style="background:var(--gps-blue);border:1.5px solid #fff;"></span>You</span>
+      </div>
+    </main>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      // Real-world anchor for Wyndham Grand Rio Mar (6000 Boulevard Rio Mar, Rio Grande, PR 00745)
+      // Main Lobby / Resort Main Entrance is at ~18.38810, -65.75559; Ocean lies to the NNE (~24 deg).
+      const RESORT_ANCHOR = {
+        lat: 18.38810,
+        lng: -65.75559,
+        mainX: 576,
+        mainY: 374,
+        // Approx meters per SVG unit on Main Resort map (~0.52 m/unit => ~520m across full resort width)
+        metersPerMainUnit: 0.52,
+        // Approx meters per SVG unit on Full Property Overview map (~1.85 m/unit => ~1.85 km across)
+        overviewOriginX: 460,
+        overviewOriginY: 205,
+        metersPerOverviewUnit: 1.85,
+        // Map up-axis bearing in degrees clockwise from true North (shoreline faces ~24 deg NNE)
+        upBearingDeg: 24
+      };
+
+      const CATEGORY_META = {
+        area: { label: 'Main Areas & Services', short: 'Area', color: '#864253', text: '#ffffff' },
+        dining: { label: 'Bars & Restaurants', short: 'Dining', color: '#de6656', text: '#ffffff' },
+        rec: { label: 'Recreations', short: 'Recreation', color: '#f0ca59', text: '#182b26' },
+        room: { label: 'Guestrooms', short: 'Guestrooms', color: '#375c73', text: '#ffffff' }
+      };
+
+      // Complete dataset transcribed directly from the Rio Mar Resort Directory Map
+      const FEATURES = [
+        // MAIN AREAS & SERVICES (1-10)
+        { id: 'area-1', num: '1', star: true, cat: 'area', name: 'Resort Main Entrance', level: 'Lvl. 3', map: 'main', x: 576, y: 374, desc: 'Main arrival porte-cochère and central lobby entrance connecting Rio Mar and Margaritaville wings.', tags: 'lobby arrival dropoff entrance check-in' },
+        { id: 'area-2', num: '2', cat: 'area', name: 'Rio Mar Front Desk', level: 'Lvl. 3', map: 'main', x: 616, y: 372, desc: 'Check-in, concierge, bell services, and guest assistance for Wyndham Grand Rio Mar rooms.', tags: 'check-in concierge reception desk' },
+        { id: 'area-3', num: '3', cat: 'area', name: 'Margaritaville Front Desk', level: 'Lvl. 3', map: 'main', x: 538, y: 372, desc: 'Dedicated reception and owner services desk for Margaritaville Vacation Club by Wyndham.', tags: 'check-in reception desk vacation club' },
+        { id: 'area-4', num: '4', cat: 'area', name: 'Gift Shop', level: 'Lvl. 3', map: 'main', x: 432, y: 364, desc: 'Resort boutique offering sundries, beachwear, souvenirs, and island essentials.', tags: 'shopping store souvenirs essentials' },
+        { id: 'area-5', num: '5', cat: 'area', name: 'El Yunque Foyer', level: 'Lvl. 2', map: 'main', x: 344, y: 334, desc: 'Event foyer connecting the Conference Center to the main resort corridor.', tags: 'meetings events ballroom hallway' },
+        { id: 'area-6', num: '6', cat: 'area', name: 'Conference Center', level: 'Lvl. 1', map: 'main', x: 212, y: 334, desc: 'Grand ballroom, meeting rooms, and convention event spaces on the west side of the resort.', tags: 'meetings ballroom convention events' },
+        { id: 'area-7', num: '7', cat: 'area', name: 'Ocean Terrace', level: 'Outdoor', map: 'main', x: 196, y: 274, desc: 'Open-air oceanfront event terrace overlooking the Atlantic shoreline.', tags: 'terrace outdoor ocean view events' },
+        { id: 'area-8', num: '8', cat: 'area', name: 'Parking', level: 'Ground', map: 'both', x: 102, y: 400, ox: 468, oy: 282, desc: 'Self-parking and valet access adjacent to the Conference Center and resort entrance drive.', tags: 'car garage valet lot' },
+        { id: 'area-9', num: '9', cat: 'area', name: 'Las Brisas Patio', level: 'Outdoor', map: 'main', x: 320, y: 262, desc: 'Breezy outdoor patio space between the Conference Center and Margaritaville wing.', tags: 'patio outdoor events courtyard' },
+        { id: 'area-10', num: '10', cat: 'area', name: 'El Yunque Observation Deck', level: 'Lvl. 3', map: 'main', x: 576, y: 422, desc: 'Panoramic scenic overlook facing the lush peaks of El Yunque National Rainforest.', tags: 'viewpoint rainforest scenic deck overlook' },
+
+        // BARS & RESTAURANTS (1-13)
+        { id: 'dining-1', num: '1', cat: 'dining', name: 'Caicu Bar & Lounge', level: 'Lvl. 3', map: 'main', x: 504, y: 362, desc: 'Signature lobby bar and tapas lounge serving craft cocktails, rums, and small plates.', tags: 'drinks cocktails tapas rum bar lobby' },
+        { id: 'dining-2', num: '2', cat: 'dining', name: 'Sportsbook Lounge', level: 'Lvl. 3', map: 'main', x: 492, y: 400, desc: 'Lively lounge with big-screen sports, cocktails, and bar bites near Casino Rio Mar.', tags: 'sports bar drinks games lounge tv' },
+        { id: 'dining-3', num: '3', cat: 'dining', name: 'The Vault Speakeasy Cabaret', level: 'Lvl. 3', map: 'main', x: 466, y: 378, desc: 'Intimate speakeasy cocktail lounge and cabaret entertainment venue.', tags: 'nightlife speakeasy cocktails music cabaret bar' },
+        { id: 'dining-4', num: '4', cat: 'dining', name: 'Palio', level: 'Lvl. 1', map: 'main', x: 644, y: 332, desc: 'Upscale Italian coastal dining featuring handmade pastas, fine wines, and seafood.', tags: 'italian dinner restaurant wine pasta' },
+        { id: 'dining-5', num: '5', cat: 'dining', name: 'Roots Coastal Kitchen', level: 'Lvl. 1', map: 'main', x: 518, y: 332, desc: 'Fresh Caribbean coastal cuisine, breakfast buffet, and farm-to-table dishes.', tags: 'breakfast lunch dinner food restaurant coastal' },
+        { id: 'dining-6', num: '6', cat: 'dining', name: 'Roots on the Go', level: 'Lvl. 1', map: 'main', x: 490, y: 338, desc: 'Quick-service café with Puerto Rican coffee, pastries, smoothies, and grab-and-go snacks.', tags: 'coffee cafe breakfast snacks pastries quick' },
+        { id: 'dining-7', num: '7', cat: 'dining', name: 'Amaya Modern Spanish Cuisine', level: 'Lobby', map: 'main', x: 572, y: 344, desc: 'Contemporary Spanish dining with tapas, paella, and curated Spanish wines.', tags: 'spanish tapas dinner restaurant paella' },
+        { id: 'dining-8', num: '8', cat: 'dining', name: 'Seabreeze', level: 'Beachfront', map: 'main', x: 862, y: 302, desc: 'Open-air beachfront bar and casual grill steps from the ocean and pools.', tags: 'beach bar grill lunch drinks oceanfront' },
+        { id: 'dining-9', num: '9', cat: 'dining', name: 'Tiki Hut', level: 'Poolside', map: 'main', x: 760, y: 204, desc: 'Poolside tropical tiki bar serving frozen drinks and island refreshers by Turtle Cove.', tags: 'pool bar drinks cocktails frozen tiki' },
+        { id: 'dining-10', num: '10', cat: 'dining', name: 'Atrium Bar at Iguanas', level: 'Country Club', map: 'overview', ox: 696, oy: 554, desc: 'Relaxed bar at the Rio Mar Country Club overlooking the championship fairways.', tags: 'golf bar drinks country club clubhouse' },
+        { id: 'dining-11', num: '11', cat: 'dining', name: 'Iguanas Cocina Puertorriqueña', level: 'Country Club', map: 'overview', ox: 768, oy: 562, desc: 'Authentic Puerto Rican cuisine at the Country Club featuring mofongo and local specialties.', tags: 'puerto rican food dinner lunch mofongo golf' },
+        { id: 'dining-12', num: '12', cat: 'dining', name: 'Hole in One Bar & Grill', level: 'Country Club', map: 'overview', ox: 742, oy: 506, desc: 'Casual golf clubhouse grill for burgers, sandwiches, and cold drinks between rounds.', tags: 'golf grill lunch burgers bar' },
+        { id: 'dining-13', num: '13', cat: 'dining', name: "5 o'Clock Somewhere Bar & Grill", level: 'Poolside', map: 'main', x: 496, y: 230, desc: 'Margaritaville poolside bar and grill with margaritas, tacos, and beachside vibes.', tags: 'margaritaville bar grill pool margaritas lunch' },
+
+        // RECREATIONS (1-18)
+        { id: 'rec-1', num: '1', cat: 'rec', name: 'Casino Rio Mar', level: 'Lvl. 3', map: 'main', x: 454, y: 406, desc: 'Resort casino with table games, slot machines, and evening entertainment.', tags: 'casino slots gambling nightlife games' },
+        { id: 'rec-2', num: '2', cat: 'rec', name: 'El Yunque Spa & Fitness Center', level: 'Lvl. 1', map: 'main', x: 462, y: 344, desc: 'Full-service tropical spa treatments, massages, and modern fitness studio.', tags: 'spa massage gym workout wellness fitness' },
+        { id: 'rec-3', num: '3', cat: 'rec', name: 'Aura Adult Swim Lounge', level: 'Poolside', map: 'main', x: 662, y: 256, desc: 'Tranquil adults-only pool lounge with ocean breezes and dedicated cabana service.', tags: 'pool adult swim quiet relax lounge' },
+        { id: 'rec-4', num: '4', cat: 'rec', name: 'Coqui Splash Pool', level: 'Poolside', map: 'main', x: 774, y: 294, desc: 'Family-friendly splash area and zero-entry kids water play zone.', tags: 'pool kids family splash water' },
+        { id: 'rec-5', num: '5', cat: 'rec', name: 'Turtle Cove Adventure Pool', level: 'Poolside', map: 'main', x: 734, y: 288, desc: 'Expansive lagoon-style main resort pool with waterslides and tropical landscaping.', tags: 'pool slide swim family main lagoon' },
+        { id: 'rec-6', num: '6', cat: 'rec', name: 'Rio Mar Country Club', level: 'Golf', map: 'overview', ox: 724, oy: 604, desc: 'Home to two 18-hole championship golf courses (Ocean & River Courses) and pro shop.', tags: 'golf country club pro shop course' },
+        { id: 'rec-7', num: '7', cat: 'rec', name: 'Racquet Center', level: 'Outdoor', map: 'overview', ox: 868, oy: 396, desc: 'Premier tennis and pickleball courts with clinics, lessons, and equipment rentals.', tags: 'tennis pickleball racquet sports courts' },
+        { id: 'rec-8', num: '8', cat: 'rec', name: 'Beach Deck', level: 'Beachfront', map: 'main', x: 866, y: 170, desc: 'Elevated wooden deck right on the Atlantic beach for sunbathing and ocean views.', tags: 'beach ocean deck sand sun' },
+        { id: 'rec-9', num: '9', cat: 'rec', name: 'Margaritaville Pool', level: 'Poolside', map: 'main', x: 406, y: 266, desc: 'Vibrant leisure pool fronting the Margaritaville Vacation Club wing.', tags: 'pool swim margaritaville' },
+        { id: 'rec-10', num: '10', cat: 'rec', name: 'Basketball Half-Court', level: 'Outdoor', map: 'main', x: 878, y: 244, desc: 'Outdoor half-court basketball area near Seabreeze and Xplorers Club.', tags: 'basketball sports court games' },
+        { id: 'rec-11', num: '11', cat: 'rec', name: 'Aura Cabana', level: 'Poolside', map: 'main', x: 598, y: 254, desc: 'Private shaded cabanas reserved alongside the Aura Adult Swim Lounge.', tags: 'cabana shade lounge pool adult' },
+        { id: 'rec-12', num: '12', cat: 'rec', name: 'Turtle Cove Cabana', level: 'Poolside', map: 'main', x: 794, y: 254, desc: 'Family cabanas steps from the Turtle Cove Adventure Pool.', tags: 'cabana pool family shade' },
+        { id: 'rec-13', num: '13', cat: 'rec', name: 'Grand Cabanas', level: 'Poolside', map: 'main', x: 702, y: 196, desc: 'Spacious luxury cabanas overlooking both the pool deck and oceanfront path.', tags: 'cabana luxury shade vip' },
+        { id: 'rec-14', num: '14', cat: 'rec', name: 'Beach Cabanas', level: 'Beachfront', map: 'main', x: 782, y: 152, desc: 'Oceanfront cabanas set directly along the golden sand beach.', tags: 'cabana beach sand ocean shade' },
+        { id: 'rec-15', num: '15', cat: 'rec', name: 'Beach Club', level: 'West Beach', map: 'overview', ox: 120, oy: 312, desc: 'West-end beachfront club along the secluded stretch of Rio Mar Beach.', tags: 'beach club ocean sand' },
+        { id: 'rec-16', num: '16', cat: 'rec', name: 'Mameyes River', level: 'East Edge', map: 'overview', ox: 846, oy: 102, desc: 'Scenic mouth of the Mameyes River meeting the Atlantic Ocean — great for kayaking and nature views.', tags: 'river kayak nature water scenic' },
+        { id: 'rec-17', num: '17', cat: 'rec', name: 'Mameyes Nature Trail', level: 'East Trail', map: 'overview', ox: 696, oy: 118, desc: 'Guided and self-guided coastal rainforest nature trail winding toward the Mameyes River.', tags: 'hiking walking trail nature rainforest' },
+        { id: 'rec-18', num: '18', cat: 'rec', name: 'Xplorers Club', level: 'Ground', map: 'main', x: 822, y: 318, desc: 'Kids & family activity hub with supervised games, crafts, and island adventures.', tags: 'kids club family activities children games' }
+      ];
+
+      // Guestroom Buildings & Exact Floor Ranges from the Sign
+      const GUESTROOM_BUILDINGS = [
+        {
+          id: 'room-riomar',
+          num: 'RM',
+          cat: 'room',
+          name: 'Rio Mar Guestrooms (Levels 1–7)',
+          level: 'Lvls 1–7',
+          map: 'main',
+          x: 734,
+          y: 344,
+          desc: 'Wyndham Grand Rio Mar east guestroom tower. Levels 1–3: 1001–3045 · Level 4: 4001–4051 · Levels 5–6: 5001–6093 · Level 7: 7031–7094.',
+          tags: 'rooms guestrooms hotel suites rio mar tower',
+          ranges: [
+            { level: 1, min: 1001, max: 1045 },
+            { level: 2, min: 2001, max: 2045 },
+            { level: 3, min: 3001, max: 3045 },
+            { level: 4, min: 4001, max: 4051 },
+            { level: 5, min: 5001, max: 5093 },
+            { level: 6, min: 6001, max: 6093 },
+            { level: 7, min: 7031, max: 7094 }
+          ]
+        },
+        {
+          id: 'room-margaritaville',
+          num: 'MV',
+          cat: 'room',
+          name: 'Margaritaville Guestrooms (Levels 1–7)',
+          level: 'Lvls 1–7',
+          map: 'main',
+          x: 432,
+          y: 326,
+          desc: 'Margaritaville Vacation Club west wing. Level 1: 1103–1114 · Level 2: 2103–2140 · Level 3: 3116–3140 · Level 4: 4100–4140 · Levels 5–6: 5094–6140 · Level 7: 7096–7114.',
+          tags: 'rooms guestrooms margaritaville vacation club suites',
+          ranges: [
+            { level: 1, min: 1103, max: 1114 },
+            { level: 2, min: 2103, max: 2140 },
+            { level: 3, min: 3116, max: 3140 },
+            { level: 4, min: 4100, max: 4140 },
+            { level: 5, min: 5094, max: 5140 },
+            { level: 6, min: 6094, max: 6140 },
+            { level: 7, min: 7096, max: 7114 }
+          ]
+        }
+      ];
+
+      const ALL_ITEMS = [...FEATURES, ...GUESTROOM_BUILDINGS];
+
+      // Convert SVG coords to approximate real-world lat/lng (and vice versa)
+      function mapCoordsToLatLng(mapView, x, y) {
+        const rad = (RESORT_ANCHOR.upBearingDeg * Math.PI) / 180;
+        let dxUnits, dyUnits, mPerUnit;
+        if (mapView === 'overview') {
+          dxUnits = x - RESORT_ANCHOR.overviewOriginX;
+          dyUnits = RESORT_ANCHOR.overviewOriginY - y;
+          mPerUnit = RESORT_ANCHOR.metersPerOverviewUnit;
+        } else {
+          dxUnits = x - RESORT_ANCHOR.mainX;
+          dyUnits = RESORT_ANCHOR.mainY - y;
+          mPerUnit = RESORT_ANCHOR.metersPerMainUnit;
+        }
+        const dxM = dxUnits * mPerUnit;
+        const dyM = dyUnits * mPerUnit;
+        const northM = dyM * Math.cos(rad) - dxM * Math.sin(rad);
+        const eastM = dyM * Math.sin(rad) + dxM * Math.cos(rad);
+        const lat = RESORT_ANCHOR.lat + northM / 111320;
+        const lng = RESORT_ANCHOR.lng + eastM / (111320 * Math.cos((RESORT_ANCHOR.lat * Math.PI) / 180));
+        return { lat, lng };
+      }
+
+      function latLngToMapCoords(lat, lng, mapView) {
+        const rad = (RESORT_ANCHOR.upBearingDeg * Math.PI) / 180;
+        const northM = (lat - RESORT_ANCHOR.lat) * 111320;
+        const eastM = (lng - RESORT_ANCHOR.lng) * 111320 * Math.cos((RESORT_ANCHOR.lat * Math.PI) / 180);
+        const dyM = northM * Math.cos(rad) + eastM * Math.sin(rad);
+        const dxM = -northM * Math.sin(rad) + eastM * Math.cos(rad);
+        if (mapView === 'overview') {
+          return {
+            x: RESORT_ANCHOR.overviewOriginX + dxM / RESORT_ANCHOR.metersPerOverviewUnit,
+            y: RESORT_ANCHOR.overviewOriginY - dyM / RESORT_ANCHOR.metersPerOverviewUnit
+          };
+        }
+        return {
+          x: RESORT_ANCHOR.mainX + dxM / RESORT_ANCHOR.metersPerMainUnit,
+          y: RESORT_ANCHOR.mainY - dyM / RESORT_ANCHOR.metersPerMainUnit
+        };
+      }
+
+      function haversineMeters(lat1, lng1, lat2, lng2) {
+        const R = 6371000;
+        const dLat = ((lat2 - lat1) * Math.PI) / 180;
+        const dLng = ((lng2 - lng1) * Math.PI) / 180;
+        const a =
+          Math.sin(dLat / 2) ** 2 +
+          Math.cos((lat1 * Math.PI) / 180) *
+            Math.cos((lat2 * Math.PI) / 180) *
+            Math.sin(dLng / 2) ** 2;
+        return 2 * R * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      }
+
+      function formatDistance(meters) {
+        if (meters == null || Number.isNaN(meters)) return '';
+        const feet = meters * 3.28084;
+        if (feet < 1000) return `${Math.round(feet / 10) * 10 || 10} ft`;
+        const miles = meters / 1609.344;
+        if (miles < 10) return `${miles.toFixed(2)} mi`;
+        return `${Math.round(miles).toLocaleString()} mi`;
+      }
+
+      function formatWalkTime(meters) {
+        if (meters > 5000) return '';
+        const mins = Math.max(1, Math.round(meters / 75));
+        return `${mins} min walk`;
+      }
+
+      // Enrich every feature with calibrated lat/lng
+      ALL_ITEMS.forEach((item) => {
+        const coords =
+          item.map === 'overview'
+            ? mapCoordsToLatLng('overview', item.ox, item.oy)
+            : mapCoordsToLatLng('main', item.x, item.y);
+        item.lat = coords.lat;
+        item.lng = coords.lng;
+      });
+
+      const SIM_PRESETS = {
+        entrance: { label: 'Resort Main Entrance (Simulated)', ...mapCoordsToLatLng('main', 576, 374) },
+        margaritaville: { label: 'Margaritaville Front Desk (Simulated)', ...mapCoordsToLatLng('main', 538, 372) },
+        turtlecove: { label: 'Turtle Cove Adventure Pool (Simulated)', ...mapCoordsToLatLng('main', 734, 288) },
+        oceanterrace: { label: 'Ocean Terrace (Simulated)', ...mapCoordsToLatLng('main', 196, 274) },
+        seabreeze: { label: 'Seabreeze Beachfront (Simulated)', ...mapCoordsToLatLng('main', 862, 302) },
+        countryclub: { label: 'Rio Mar Country Club (Simulated)', ...mapCoordsToLatLng('overview', 724, 604) }
+      };
+
+      // Application State
+      const state = {
+        query: '',
+        category: 'all',
+        mapView: 'main', // 'main' | 'overview'
+        selectedId: null,
+        sortByNearest: false,
+        tapSpotMode: false,
+        userPos: null, // { lat, lng, accuracy, source: 'gps'|'sim'|'tap', label, onProperty }
+        watchId: null,
+        transforms: {
+          main: { scale: 1, tx: 0, ty: 0 },
+          overview: { scale: 1, tx: 0, ty: 0 }
+        }
+      };
+
+      // DOM References
+      const els = {
+        searchInput: document.getElementById('search-input'),
+        searchClear: document.getElementById('search-clear'),
+        filterChips: Array.from(document.querySelectorAll('.chip[data-cat]')),
+        resultsCount: document.getElementById('results-count'),
+        btnSortNearest: document.getElementById('btn-sort-nearest'),
+        roomFinderSlot: document.getElementById('room-finder-slot'),
+        directoryList: document.getElementById('directory-list'),
+        btnLocate: document.getElementById('btn-locate'),
+        btnLocateLabel: document.getElementById('btn-locate-label'),
+        btnTapSpot: document.getElementById('btn-tap-spot'),
+        tapModeBanner: document.getElementById('tap-mode-banner'),
+        gpsBanner: document.getElementById('gps-banner'),
+        gpsStatusText: document.getElementById('gps-status-text'),
+        gpsDetailText: document.getElementById('gps-detail-text'),
+        btnGpsDismiss: document.getElementById('btn-gps-dismiss'),
+        simPreset: document.getElementById('sim-preset'),
+        btnClearPos: document.getElementById('btn-clear-pos'),
+        viewMainBtn: document.getElementById('view-main'),
+        viewOverviewBtn: document.getElementById('view-overview'),
+        svgMain: document.getElementById('svg-main'),
+        svgOverview: document.getElementById('svg-overview'),
+        mainTransform: document.getElementById('main-transform'),
+        overviewTransform: document.getElementById('overview-transform'),
+        mainPinsLayer: document.getElementById('main-pins-layer'),
+        overviewPinsLayer: document.getElementById('overview-pins-layer'),
+        mainRouteLayer: document.getElementById('main-route-layer'),
+        overviewRouteLayer: document.getElementById('overview-route-layer'),
+        mainGpsLayer: document.getElementById('main-gps-layer'),
+        overviewGpsLayer: document.getElementById('overview-gps-layer'),
+        mapViewport: document.getElementById('map-viewport'),
+        btnZoomIn: document.getElementById('btn-zoom-in'),
+        btnZoomOut: document.getElementById('btn-zoom-out'),
+        btnZoomReset: document.getElementById('btn-zoom-reset'),
+        detailCard: document.getElementById('detail-card'),
+        detailBadge: document.getElementById('detail-badge'),
+        detailTitle: document.getElementById('detail-title'),
+        detailSubtitle: document.getElementById('detail-subtitle'),
+        detailDesc: document.getElementById('detail-desc'),
+        detailMetrics: document.getElementById('detail-metrics'),
+        detailClose: document.getElementById('detail-close'),
+        btnCenterPin: document.getElementById('btn-center-pin'),
+        btnGoogleMaps: document.getElementById('btn-google-maps'),
+        insetLauncher: document.getElementById('inset-launcher'),
+        overviewToMain: document.getElementById('overview-to-main')
+      };
+
+      const SVG_NS = 'http://www.w3.org/2000/svg';
+
+      function createSvgEl(tag, attrs = {}) {
+        const el = document.createElementNS(SVG_NS, tag);
+        for (const [k, v] of Object.entries(attrs)) {
+          el.setAttribute(k, String(v));
+        }
+        return el;
+      }
+
+      // Guestroom number parser
+      function lookupGuestroom(rawQuery) {
+        const m = rawQuery.trim().match(/^(?:room\s*#?\s*)?(\d{4})$/i);
+        if (!m) return null;
+        const roomNum = Number(m[1]);
+        for (const bldg of GUESTROOM_BUILDINGS) {
+          for (const r of bldg.ranges) {
+            if (roomNum >= r.min && roomNum <= r.max) {
+              return { roomNum, building: bldg, level: r.level, range: `${r.min}–${r.max}` };
+            }
+          }
+        }
+        return { roomNum, notFound: true };
+      }
+
+      function getFilteredItems() {
+        const q = state.query.trim().toLowerCase();
+        const roomMatch = lookupGuestroom(q);
+
+        let items = ALL_ITEMS.filter((item) => {
+          if (state.category !== 'all' && item.cat !== state.category) return false;
+          if (!q) return true;
+          if (roomMatch && !roomMatch.notFound && item.id === roomMatch.building.id) return true;
+          const haystack = `${item.name} ${item.num} ${item.level} ${CATEGORY_META[item.cat].label} ${item.desc} ${item.tags}`.toLowerCase();
+          return q.split(/\s+/).every((term) => haystack.includes(term));
+        });
+
+        if (state.sortByNearest && state.userPos) {
+          items = [...items].sort((a, b) => {
+            const da = haversineMeters(state.userPos.lat, state.userPos.lng, a.lat, a.lng);
+            const db = haversineMeters(state.userPos.lat, state.userPos.lng, b.lat, b.lng);
+            return da - db;
+          });
+        }
+        return items;
+      }
+
+      function renderDirectory() {
+        const filtered = getFilteredItems();
+        const roomMatch = lookupGuestroom(state.query);
+
+        // Room finder card
+        els.roomFinderSlot.innerHTML = '';
+        if (roomMatch) {
+          const card = document.createElement('div');
+          card.className = 'room-finder-card';
+          if (roomMatch.notFound) {
+            card.innerHTML = `<h2>Room #${roomMatch.roomNum} not in standard range</h2><p>Rio Mar rooms span 1001–7094 and Margaritaville rooms span 1103–7114. Check the Guestrooms filter for exact floor ranges.</p>`;
+          } else {
+            const distText = state.userPos
+              ? ` · ${formatDistance(haversineMeters(state.userPos.lat, state.userPos.lng, roomMatch.building.lat, roomMatch.building.lng))} away`
+              : '';
+            card.innerHTML = `
+              <h2>Room ${roomMatch.roomNum} Found</h2>
+              <p><strong>${roomMatch.building.name.replace(' (Levels 1–7)', '')}</strong> · Level ${roomMatch.level} (Rooms ${roomMatch.range})${distText}</p>
+            `;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'btn-primary';
+            btn.textContent = 'Locate Building on Map';
+            btn.addEventListener('click', () => selectItem(roomMatch.building.id, true));
+            card.appendChild(btn);
+          }
+          els.roomFinderSlot.appendChild(card);
+        }
+
+        // Update count text
+        const label = filtered.length === 1 ? '1 resort feature' : `${filtered.length} resort features`;
+        els.resultsCount.textContent = state.sortByNearest && state.userPos ? `${label} · nearest first` : label;
+
+        // Render list
+        els.directoryList.innerHTML = '';
+        if (filtered.length === 0) {
+          const empty = document.createElement('li');
+          empty.className = 'empty-state';
+          empty.textContent = 'No matching resort locations found. Try searching "pool", "bar", "spa", "golf", or a 4-digit room number.';
+          els.directoryList.appendChild(empty);
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        filtered.forEach((item) => {
+          const li = document.createElement('li');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'dir-item-btn';
+          if (state.selectedId === item.id) btn.setAttribute('aria-current', 'true');
+
+          const badge = document.createElement('span');
+          badge.className = `pin-badge cat-${item.cat}`;
+          badge.textContent = item.star ? `★${item.num}` : item.num;
+
+          const body = document.createElement('span');
+          body.className = 'dir-item-body';
+          const title = document.createElement('span');
+          title.className = 'dir-item-name';
+          title.textContent = item.name;
+
+          const sub = document.createElement('span');
+          sub.className = 'dir-item-sub';
+          const levelTag = document.createElement('span');
+          levelTag.className = 'pill-tag';
+          levelTag.textContent = item.level;
+          sub.appendChild(levelTag);
+
+          if (item.map === 'overview') {
+            const ovTag = document.createElement('span');
+            ovTag.className = 'pill-tag inset-tag';
+            ovTag.textContent = 'Golf / Property Map';
+            sub.appendChild(ovTag);
+          }
+
+          body.append(title, sub);
+
+          const distEl = document.createElement('span');
+          distEl.className = 'dir-item-dist';
+          if (state.userPos) {
+            const m = haversineMeters(state.userPos.lat, state.userPos.lng, item.lat, item.lng);
+            distEl.textContent = formatDistance(m);
+          }
+
+          btn.append(badge, body, distEl);
+          btn.addEventListener('click', () => selectItem(item.id, true));
+          li.appendChild(btn);
+          frag.appendChild(li);
+        });
+        els.directoryList.appendChild(frag);
+      }
+
+      function renderMapPins() {
+        const filteredIds = new Set(getFilteredItems().map((i) => i.id));
+        const hasFilter = state.query.trim() !== '' || state.category !== 'all';
+
+        els.mainPinsLayer.innerHTML = '';
+        els.overviewPinsLayer.innerHTML = '';
+
+        ALL_ITEMS.forEach((item) => {
+          const isMatch = filteredIds.has(item.id);
+          const isSelected = state.selectedId === item.id;
+
+          if (item.map === 'main' || item.map === 'both') {
+            els.mainPinsLayer.appendChild(buildPinNode(item, item.x, item.y, isMatch, isSelected, hasFilter));
+          }
+          if (item.map === 'overview' || item.map === 'both') {
+            els.overviewPinsLayer.appendChild(buildPinNode(item, item.ox, item.oy, isMatch, isSelected, hasFilter));
+          }
+        });
+
+        renderRouteAndGps();
+      }
+
+      function buildPinNode(item, x, y, isMatch, isSelected, hasFilter) {
+        const meta = CATEGORY_META[item.cat];
+        const g = createSvgEl('g', {
+          class: `map-pin${!isMatch && hasFilter && !isSelected ? ' is-dimmed' : ''}${isSelected ? ' is-selected' : ''}`,
+          role: 'button',
+          tabindex: '0',
+          'aria-label': `${item.name}, ${meta.label}, ${item.level}`
+        });
+
+        if (isSelected) {
+          g.appendChild(
+            createSvgEl('circle', {
+              cx: x,
+              cy: y,
+              r: 16,
+              fill: meta.color,
+              opacity: '0.45',
+              class: 'pin-pulse'
+            })
+          );
+        }
+
+        const r = item.cat === 'room' ? 14 : 12.5;
+        g.appendChild(
+          createSvgEl('circle', {
+            cx: x,
+            cy: y,
+            r,
+            fill: meta.color,
+            stroke: '#ffffff',
+            'stroke-width': isSelected ? '3' : '2',
+            class: 'pin-ring'
+          })
+        );
+
+        const text = createSvgEl('text', {
+          x,
+          y: y + 3.8,
+          'text-anchor': 'middle',
+          fill: meta.text,
+          'font-size': item.num.length > 1 ? '9.5' : '11',
+          'font-weight': '800',
+          'pointer-events': 'none'
+        });
+        text.textContent = item.star ? `★` : item.num;
+        g.appendChild(text);
+
+        if (isSelected) {
+          const labelW = Math.min(220, item.name.length * 6.8 + 22);
+          const labelY = y - 26;
+          g.appendChild(
+            createSvgEl('rect', {
+              x: x - labelW / 2,
+              y: labelY - 12,
+              width: labelW,
+              height: 22,
+              rx: 11,
+              fill: '#182b26',
+              stroke: '#ffffff',
+              'stroke-width': '1.5'
+            })
+          );
+          const lbl = createSvgEl('text', {
+            x,
+            y: labelY + 2.5,
+            'text-anchor': 'middle',
+            fill: '#ffffff',
+            'font-size': '10.5',
+            'font-weight': '700',
+            'pointer-events': 'none'
+          });
+          lbl.textContent = item.name.length > 28 ? item.name.slice(0, 26) + '…' : item.name;
+          g.appendChild(lbl);
+        }
+
+        g.addEventListener('click', (e) => {
+          if (state.tapSpotMode) return;
+          e.stopPropagation();
+          selectItem(item.id, false);
+        });
+        g.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') selectItem(item.id, false);
+          if (e.key === ' ') e.preventDefault();
+        });
+        g.addEventListener('keyup', (e) => {
+          if (e.key === ' ') selectItem(item.id, false);
+        });
+
+        return g;
+      }
+
+      function renderRouteAndGps() {
+        els.mainGpsLayer.innerHTML = '';
+        els.overviewGpsLayer.innerHTML = '';
+        els.mainRouteLayer.innerHTML = '';
+        els.overviewRouteLayer.innerHTML = '';
+
+        if (!state.userPos) return;
+
+        // Draw "You Are Here" on both views if within reasonable map bounds
+        ['main', 'overview'].forEach((view) => {
+          const pt = latLngToMapCoords(state.userPos.lat, state.userPos.lng, view);
+          const inBounds = pt.x >= -20 && pt.x <= 1020 && pt.y >= -20 && pt.y <= 700;
+          if (!inBounds) return;
+
+          const gpsLayer = view === 'main' ? els.mainGpsLayer : els.overviewGpsLayer;
+          const routeLayer = view === 'main' ? els.mainRouteLayer : els.overviewRouteLayer;
+
+          // Draw route line if selected item is on this map view
+          if (state.selectedId) {
+            const sel = ALL_ITEMS.find((i) => i.id === state.selectedId);
+            if (sel && (sel.map === view || sel.map === 'both')) {
+              const tx = view === 'overview' ? sel.ox : sel.x;
+              const ty = view === 'overview' ? sel.oy : sel.y;
+              routeLayer.appendChild(
+                createSvgEl('line', {
+                  x1: pt.x,
+                  y1: pt.y,
+                  x2: tx,
+                  y2: ty,
+                  stroke: '#1a73e8',
+                  'stroke-width': '3.5',
+                  'stroke-linecap': 'round',
+                  class: 'route-line'
+                })
+              );
+            }
+          }
+
+          // Accuracy halo
+          gpsLayer.appendChild(
+            createSvgEl('circle', {
+              cx: pt.x,
+              cy: pt.y,
+              r: 18,
+              fill: '#1a73e8',
+              opacity: '0.25',
+              class: 'gps-halo'
+            })
+          );
+          gpsLayer.appendChild(
+            createSvgEl('circle', {
+              cx: pt.x,
+              cy: pt.y,
+              r: 9,
+              fill: '#1a73e8',
+              stroke: '#ffffff',
+              'stroke-width': '3'
+            })
+          );
+
+          const pill = createSvgEl('rect', {
+            x: pt.x - 42,
+            y: pt.y + 13,
+            width: 84,
+            height: 18,
+            rx: 9,
+            fill: '#1a73e8',
+            stroke: '#ffffff',
+            'stroke-width': '1.2'
+          });
+          const pillText = createSvgEl('text', {
+            x: pt.x,
+            y: pt.y + 25,
+            'text-anchor': 'middle',
+            fill: '#ffffff',
+            'font-size': '9.5',
+            'font-weight': '700'
+          });
+          pillText.textContent = 'You are here';
+          gpsLayer.append(pill, pillText);
+        });
+      }
+
+      function selectItem(id, autoCenter) {
+        const item = ALL_ITEMS.find((i) => i.id === id);
+        if (!item) return;
+        state.selectedId = id;
+
+        // Auto-switch map view if the item is exclusively on the other view
+        if (item.map === 'overview' && state.mapView !== 'overview') {
+          setMapView('overview');
+        } else if (item.map === 'main' && state.mapView !== 'main') {
+          setMapView('main');
+        }
+
+        renderDirectory();
+        renderMapPins();
+        renderDetailCard(item);
+
+        if (autoCenter) {
+          centerOnItem(item);
+        }
+      }
+
+      function renderDetailCard(item) {
+        if (!item) {
+          els.detailCard.hidden = true;
+          return;
+        }
+        const meta = CATEGORY_META[item.cat];
+        els.detailBadge.className = `pin-badge cat-${item.cat}`;
+        els.detailBadge.textContent = item.star ? `★${item.num}` : item.num;
+        els.detailTitle.textContent = item.name;
+        els.detailSubtitle.textContent = `${meta.label} · ${item.level}`;
+        els.detailDesc.textContent = item.desc;
+
+        els.detailMetrics.innerHTML = '';
+        const areaPill = document.createElement('span');
+        areaPill.className = 'metric-pill';
+        areaPill.textContent = item.map === 'overview' ? 'Full Property / Golf Map' : 'Main Resort Map';
+        els.detailMetrics.appendChild(areaPill);
+
+        if (state.userPos) {
+          const distM = haversineMeters(state.userPos.lat, state.userPos.lng, item.lat, item.lng);
+          const distPill = document.createElement('span');
+          distPill.className = 'metric-pill gps-metric';
+          const walk = formatWalkTime(distM);
+          distPill.textContent = walk ? `${formatDistance(distM)} · ${walk}` : `${formatDistance(distM)} from you`;
+          els.detailMetrics.appendChild(distPill);
+        }
+
+        els.btnGoogleMaps.href = `https://www.google.com/maps/dir/?api=1&destination=${item.lat.toFixed(6)},${item.lng.toFixed(6)}&travelmode=walking`;
+        els.detailCard.hidden = false;
+      }
+
+      function setMapView(view) {
+        state.mapView = view;
+        const isMain = view === 'main';
+        els.svgMain.hidden = !isMain;
+        els.svgOverview.hidden = isMain;
+        els.viewMainBtn.setAttribute('aria-pressed', String(isMain));
+        els.viewOverviewBtn.setAttribute('aria-pressed', String(!isMain));
+        applyTransform();
+      }
+
+      function applyTransform() {
+        const t = state.transforms[state.mapView];
+        const target = state.mapView === 'main' ? els.mainTransform : els.overviewTransform;
+        target.setAttribute('transform', `translate(${t.tx} ${t.ty}) scale(${t.scale})`);
+      }
+
+      function centerOnPoint(x, y, desiredScale = 1.45) {
+        const t = state.transforms[state.mapView];
+        t.scale = Math.max(t.scale, desiredScale);
+        t.tx = 500 - x * t.scale;
+        t.ty = 340 - y * t.scale;
+        applyTransform();
+      }
+
+      function centerOnItem(item) {
+        const x = state.mapView === 'overview' && item.ox != null ? item.ox : item.x;
+        const y = state.mapView === 'overview' && item.oy != null ? item.oy : item.y;
+        if (x != null && y != null) {
+          centerOnPoint(x, y, 1.45);
+        }
+      }
+
+      function zoomBy(factor) {
+        const t = state.transforms[state.mapView];
+        const nextScale = Math.min(3.4, Math.max(0.85, t.scale * factor));
+        const ratio = nextScale / t.scale;
+        t.tx = 500 - (500 - t.tx) * ratio;
+        t.ty = 340 - (340 - t.ty) * ratio;
+        t.scale = nextScale;
+        applyTransform();
+      }
+
+      function resetZoom() {
+        state.transforms[state.mapView] = { scale: 1, tx: 0, ty: 0 };
+        applyTransform();
+      }
+
+      // Geolocation Handling
+      function setUserPosition(lat, lng, source, label, accuracy = 15) {
+        const distFromResort = haversineMeters(lat, lng, RESORT_ANCHOR.lat, RESORT_ANCHOR.lng);
+        const onProperty = distFromResort <= 1500;
+        state.userPos = { lat, lng, accuracy, source, label, onProperty };
+
+        els.gpsBanner.hidden = false;
+        els.btnLocate.setAttribute('aria-pressed', 'true');
+
+        if (source === 'gps') {
+          if (onProperty) {
+            els.gpsStatusText.textContent = 'Live GPS Active · On Resort Property';
+            els.gpsDetailText.textContent = `Accuracy ±${Math.round(accuracy)} m · Showing your live position & walking distances.`;
+            els.btnLocateLabel.textContent = 'GPS Live';
+          } else {
+            els.gpsStatusText.textContent = `Live GPS Active · ${formatDistance(distFromResort)} from Rio Mar`;
+            els.gpsDetailText.textContent = 'You are currently off-property. Pick a simulated resort spot below or tap "Set My Spot" to preview on-property navigation.';
+            els.btnLocateLabel.textContent = 'Off-Property';
+          }
+        } else {
+          els.gpsStatusText.textContent = label;
+          els.gpsDetailText.textContent = 'Showing distances and walking paths from this resort spot.';
+          els.btnLocateLabel.textContent = 'Spot Active';
+        }
+
+        renderDirectory();
+        renderMapPins();
+        if (state.selectedId) {
+          renderDetailCard(ALL_ITEMS.find((i) => i.id === state.selectedId));
+        }
+
+        if (onProperty) {
+          const pt = latLngToMapCoords(lat, lng, state.mapView);
+          if (pt.x >= 0 && pt.x <= 1000 && pt.y >= 0 && pt.y <= 680) {
+            centerOnPoint(pt.x, pt.y, 1.3);
+          }
+        }
+      }
+
+      function requestLiveGps() {
+        els.gpsBanner.hidden = false;
+        if (!('geolocation' in navigator)) {
+          els.gpsStatusText.textContent = 'Geolocation not supported in this browser';
+          els.gpsDetailText.textContent = 'Use a simulated resort spot below or "Set My Spot" to place yourself on the map.';
+          return;
+        }
+
+        els.gpsStatusText.textContent = 'Requesting live GPS location...';
+        els.gpsDetailText.textContent = 'Allow location access to place your live position on the Rio Mar map.';
+        els.btnLocateLabel.textContent = 'Locating...';
+
+        if (state.watchId != null) {
+          navigator.geolocation.clearWatch(state.watchId);
+          state.watchId = null;
+        }
+
+        state.watchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            setUserPosition(
+              pos.coords.latitude,
+              pos.coords.longitude,
+              'gps',
+              'Live GPS',
+              pos.coords.accuracy
+            );
+          },
+          (err) => {
+            const reasons = {
+              1: 'Location permission was denied.',
+              2: 'GPS position is currently unavailable.',
+              3: 'Location request timed out.'
+            };
+            els.btnLocate.setAttribute('aria-pressed', 'false');
+            els.btnLocateLabel.textContent = 'Locate Me';
+            els.gpsStatusText.textContent = reasons[err.code] || 'Could not retrieve GPS location.';
+            els.gpsDetailText.textContent = 'You can still pick a simulated resort spot below or click "Set My Spot" to place yourself on the map.';
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 5000 }
+        );
+      }
+
+      function toggleTapSpotMode(forceState) {
+        state.tapSpotMode = typeof forceState === 'boolean' ? forceState : !state.tapSpotMode;
+        els.btnTapSpot.setAttribute('aria-pressed', String(state.tapSpotMode));
+        els.tapModeBanner.hidden = !state.tapSpotMode;
+        els.mapViewport.classList.toggle('is-placing', state.tapSpotMode);
+      }
+
+      // Pointer Panning & Tap-to-Set-Spot
+      let dragState = null;
+      els.mapViewport.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.map-pin') && !state.tapSpotMode) return;
+        dragState = {
+          pointerId: e.pointerId,
+          startX: e.clientX,
+          startY: e.clientY,
+          origTx: state.transforms[state.mapView].tx,
+          origTy: state.transforms[state.mapView].ty,
+          moved: false
+        };
+        els.mapViewport.setPointerCapture(e.pointerId);
+      });
+
+      els.mapViewport.addEventListener('pointermove', (e) => {
+        if (!dragState || dragState.pointerId !== e.pointerId) return;
+        const dx = e.clientX - dragState.startX;
+        const dy = e.clientY - dragState.startY;
+        if (Math.hypot(dx, dy) > 4) {
+          dragState.moved = true;
+          els.mapViewport.classList.add('is-dragging');
+          const svg = state.mapView === 'main' ? els.svgMain : els.svgOverview;
+          const rect = svg.getBoundingClientRect();
+          const scaleX = 1000 / rect.width;
+          const scaleY = 680 / rect.height;
+          state.transforms[state.mapView].tx = dragState.origTx + dx * scaleX;
+          state.transforms[state.mapView].ty = dragState.origTy + dy * scaleY;
+          applyTransform();
+        }
+      });
+
+      els.mapViewport.addEventListener('pointerup', (e) => {
+        if (!dragState || dragState.pointerId !== e.pointerId) return;
+        const wasMoved = dragState.moved;
+        dragState = null;
+        els.mapViewport.classList.remove('is-dragging');
+
+        if (!wasMoved && state.tapSpotMode) {
+          const svg = state.mapView === 'main' ? els.svgMain : els.svgOverview;
+          const pt = svg.createSVGPoint();
+          pt.x = e.clientX;
+          pt.y = e.clientY;
+          const ctm = svg.getScreenCTM();
+          if (ctm) {
+            const svgPt = pt.matrixTransform(ctm.inverse());
+            const t = state.transforms[state.mapView];
+            const mapX = (svgPt.x - t.tx) / t.scale;
+            const mapY = (svgPt.y - t.ty) / t.scale;
+            const ll = mapCoordsToLatLng(state.mapView, mapX, mapY);
+            setUserPosition(ll.lat, ll.lng, 'tap', 'Custom Map Spot');
+            toggleTapSpotMode(false);
+          }
+        }
+      });
+
+      els.mapViewport.addEventListener(
+        'wheel',
+        (e) => {
+          e.preventDefault();
+          zoomBy(e.deltaY < 0 ? 1.14 : 0.88);
+        },
+        { passive: false }
+      );
+
+      // Event Listeners
+      els.searchInput.addEventListener('input', () => {
+        state.query = els.searchInput.value;
+        els.searchClear.hidden = state.query.length === 0;
+        renderDirectory();
+        renderMapPins();
+      });
+
+      els.searchClear.addEventListener('click', () => {
+        els.searchInput.value = '';
+        state.query = '';
+        els.searchClear.hidden = true;
+        els.searchInput.focus();
+        renderDirectory();
+        renderMapPins();
+      });
+
+      els.filterChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          state.category = chip.dataset.cat;
+          els.filterChips.forEach((c) => c.setAttribute('aria-pressed', String(c === chip)));
+          renderDirectory();
+          renderMapPins();
+        });
+      });
+
+      els.btnSortNearest.addEventListener('click', () => {
+        if (!state.userPos) {
+          requestLiveGps();
+        }
+        state.sortByNearest = !state.sortByNearest;
+        els.btnSortNearest.setAttribute('aria-pressed', String(state.sortByNearest));
+        renderDirectory();
+      });
+
+      els.btnLocate.addEventListener('click', requestLiveGps);
+      els.btnTapSpot.addEventListener('click', () => toggleTapSpotMode());
+      els.btnGpsDismiss.addEventListener('click', () => {
+        els.gpsBanner.hidden = true;
+      });
+
+      els.simPreset.addEventListener('change', () => {
+        const key = els.simPreset.value;
+        if (!key || !SIM_PRESETS[key]) return;
+        const p = SIM_PRESETS[key];
+        if (key === 'countryclub') setMapView('overview');
+        else setMapView('main');
+        setUserPosition(p.lat, p.lng, 'sim', p.label);
+      });
+
+      els.btnClearPos.addEventListener('click', () => {
+        if (state.watchId != null) {
+          navigator.geolocation.clearWatch(state.watchId);
+          state.watchId = null;
+        }
+        state.userPos = null;
+        state.sortByNearest = false;
+        els.simPreset.value = '';
+        els.btnSortNearest.setAttribute('aria-pressed', 'false');
+        els.btnLocate.setAttribute('aria-pressed', 'false');
+        els.btnLocateLabel.textContent = 'Locate Me';
+        els.gpsBanner.hidden = true;
+        renderDirectory();
+        renderMapPins();
+        if (state.selectedId) {
+          renderDetailCard(ALL_ITEMS.find((i) => i.id === state.selectedId));
+        }
+      });
+
+      els.viewMainBtn.addEventListener('click', () => setMapView('main'));
+      els.viewOverviewBtn.addEventListener('click', () => setMapView('overview'));
+      els.insetLauncher.addEventListener('click', () => setMapView('overview'));
+      els.insetLauncher.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setMapView('overview');
+        }
+      });
+      els.overviewToMain.addEventListener('click', () => setMapView('main'));
+      els.overviewToMain.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          setMapView('main');
+        }
+      });
+
+      els.btnZoomIn.addEventListener('click', () => zoomBy(1.25));
+      els.btnZoomOut.addEventListener('click', () => zoomBy(0.8));
+      els.btnZoomReset.addEventListener('click', resetZoom);
+
+      els.detailClose.addEventListener('click', () => {
+        state.selectedId = null;
+        els.detailCard.hidden = true;
+        renderDirectory();
+        renderMapPins();
+      });
+
+      els.btnCenterPin.addEventListener('click', () => {
+        const item = ALL_ITEMS.find((i) => i.id === state.selectedId);
+        if (item) centerOnItem(item);
+      });
+
+      // Initial render
+      renderDirectory();
+      renderMapPins();
+    })();
+  </script>
+</body>
+</html>
